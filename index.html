@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工事担任者 端末設備 2択一問一答（167問）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    }
+    .choice-btn {
+      transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .choice-btn:active {
+      transform: scale(0.985);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <!-- トップバー -->
+  <header class="sticky top-0 z-20 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 font-bold text-sm">
+          2択
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            端末設備 2択一問一答
+          </h1>
+          <p class="text-xs text-slate-400" id="subtitleCount">全167問（確認ペーパー①〜④）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnShuffle" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">
+          シャッフル: OFF
+        </button>
+        <button id="btnReset" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 font-medium">
+          履歴リセット
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+    <!-- フィルター＆統計 -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap gap-2" id="categoryTabs" role="tablist" aria-label="分野フィルター">
+        <button data-cat="ALL" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white">すべて (167)</button>
+        <button data-cat="A" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">A: 端末設備技術</button>
+        <button data-cat="B" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">B: デジタルⅠ</button>
+        <button data-cat="C" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">C: デジタルⅡ+Sec</button>
+        <button data-cat="D" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">D: 接続工事</button>
+        <button data-cat="WRONG" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700">要復習のみ</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
+          <div class="text-xs text-slate-400">解答済み</div>
+          <div class="text-lg sm:text-xl font-bold text-white" id="statAnswered">0 / 0</div>
+        </div>
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
+          <div class="text-xs text-slate-400">正解数</div>
+          <div class="text-lg sm:text-xl font-bold text-emerald-400" id="statCorrect">0</div>
+        </div>
+        <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
+          <div class="text-xs text-slate-400">正答率</div>
+          <div class="text-lg sm:text-xl font-bold text-indigo-300" id="statRate">0%</div>
+        </div>
+      </div>
+
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- クイズカード -->
+    <section id="quizCard" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+          <span id="badgeCat" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-semibold">A</span>
+          <span id="badgeNum" class="text-slate-400 font-medium">第1問 / 167問</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="jumpInput" class="text-xs text-slate-400">番号移動:</label>
+          <input id="jumpInput" type="number" min="1" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-400" />
+          <button id="btnJump" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">移動</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p id="questionText" class="text-lg sm:text-2xl font-bold leading-relaxed text-white"></p>
+        <p id="rawSource" class="text-xs text-slate-500 break-all"></p>
+      </div>
+
+      <!-- 2択ボタン（中点・で区切った左右） -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="choicesGrid">
+        <button id="choiceLeft" data-side="0" class="choice-btn group text-left p-5 rounded-2xl bg-slate-950/90 hover:bg-indigo-950/50 border-2 border-slate-700 hover:border-indigo-400 flex items-center gap-4">
+          <span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 group-hover:bg-indigo-500/30 border border-slate-600 flex items-center justify-center font-bold text-indigo-300">
+            左
+          </span>
+          <span id="choiceLeftText" class="text-base sm:text-lg font-semibold text-white"></span>
+        </button>
+
+        <button id="choiceRight" data-side="1" class="choice-btn group text-left p-5 rounded-2xl bg-slate-950/90 hover:bg-indigo-950/50 border-2 border-slate-700 hover:border-indigo-400 flex items-center gap-4">
+          <span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 group-hover:bg-indigo-500/30 border border-slate-600 flex items-center justify-center font-bold text-indigo-300">
+            右
+          </span>
+          <span id="choiceRightText" class="text-base sm:text-lg font-semibold text-white"></span>
+        </button>
+      </div>
+
+      <!-- フィードバック -->
+      <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div id="feedbackTitle" class="font-bold text-base sm:text-lg"></div>
+          <span id="feedbackAnswer" class="text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg bg-slate-950/60"></span>
+        </div>
+        <p id="feedbackNote" class="text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <!-- ナビゲーション -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+        <button id="btnPrev" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200">
+          ← 前の問題
+        </button>
+        <div class="text-xs text-slate-400 hidden sm:block">
+          ショートカット: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">1</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">←</kbd> 左、
+          <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">2</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">→</kbd> 右、
+          <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Enter</kbd> 次へ
+        </div>
+        <button id="btnNext" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white">
+          次の問題 →
+        </button>
+      </div>
+    </section>
+
+    <!-- 空状態（要復習が0件のとき） -->
+    <section id="emptyState" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-3">
+      <p class="text-xl font-bold text-emerald-400">要復習の問題はありません！</p>
+      <p class="text-sm text-slate-400">すべての問題に正解済みか、まだ間違えた記録がありません。</p>
+      <button id="btnBackAll" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white">
+        すべての問題に戻る
+      </button>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * 4つの確認ペーパー（A: 47問, B: 37問, C: 43問, D: 40問 = 計167問）から抽出した2択問題データ。
+     * `options`: [左の選択肢, 右の選択肢]（中点「・」等で区切られた左右）
+     * `answer`: 正解のインデックス（0=左, 1=右）
+     */
+    const QUESTIONS = (() => {
+      const list = [];
+      let globalId = 1;
+
+      const add = (cat, label, q, left, right, answer, note = "") => {
+        list.push({
+          id: globalId++,
+          cat,
+          label,
+          q,
+          options: [left, right],
+          answer,
+          note
+        });
+      };
+
+      // --- A: 端末設備技術 確認ペーパー① (47問) ---
+      add("A", "A-1", "発信端末から交換機へと送信する加入者線信号として【　】などがある。", "発呼信号", "発信音", 0, "発信端末→交換機は発呼信号。");
+      add("A", "A-2", "トーンリンガ回路をもつ電話機は、【　】回路を持つ。", "発振回路", "サウンダ", 0, "電子音を鳴らす発振回路を用いる。");
+      add("A", "A-3", "発信、着信の電話機相互において、授受効率を良くするためにはインピーダンスを【　】させる必要がある。", "整合", "結合", 0, "インピーダンス整合により電力伝送効率を高める。");
+      add("A", "A-4", "PB信号発振回路にはLSIを使用し2周波ダイヤル信号を合成する【　】方式を採用。", "シンセサイザ", "アナライザ", 0, "周波数シンセサイザ方式でDTMFを合成。");
+      add("A", "A-5", "PSTNを介して押しボタンにより、【　】によりデータ伝送可能。", "ステップバイステップ", "エンドツーエンド", 1, "PB信号は端末間のエンド・ツー・エンド制御が可能。");
+      add("A", "A-6", "平常時に電源コードを抜いた状態でも電話が出来る電話機は停電時に【　】。", "使える", "使えない", 0, "局給電で動作する電話機は停電時も通話可能。");
+      add("A", "A-7", "FAXは停電時に送信と受信が【　】。", "可能", "不可能", 1, "一般的なFAXは商用電源が必要なため停電時は不可。");
+      add("A", "A-8", "3秒間で0.5秒間隔に1100ヘルツのトーンが聞こえるのは【　】。", "相手がFAX", "転送電話", 0, "FAXの着信応答トーン（CNG等）の目安。");
+      add("A", "A-9", "0ボタンを押すと【　】のダイヤルパルスが送出。", "2個", "10個", 1, "DPでは数字「0」で10パルスを送出。");
+      add("A", "A-10", "メモリダイヤル電話機の回路では、着信側が応答したことを発信者で検出する機能である【　】回路を持つ。", "極性検知", "トーンリンガ", 0, "応答時の局線極性反転を検知する。");
+      add("A", "A-11", "エコーキャンセラには疑似エコーの【　】を加える。", "位相を反転させた信号", "位相と同じ信号", 0, "逆位相の疑似エコーを差し引いて消去。");
+      add("A", "A-12", "押しボタン式電話機は選択信号としてダイヤルパルス、【　】を送出。", "DP", "MF", 1, "PB信号は多周波（MF）信号。");
+      add("A", "A-13", "加入者線信号方式において、ダイヤルトーンを聴取できた場合、交換機が【　】の状態を判断。", "発呼検出中", "選択信号受信準備完了", 1, "発信音は番号受信準備完了を示す。");
+      add("A", "A-14", "アナログ電話が受話器でビジートーンを聴取した場合、【　】などであることを判断。", "通信相手の応答待ち", "中継線が全塞がり", 1, "話中音（BT）は回線・相手話中を示す。");
+      add("A", "A-15", "家庭用にある押しボタンダイヤル式電話機で、着信音が鳴るのは交換機からの【　】。", "呼出信号", "応答信号", 0, "リンギング信号（呼出信号）で鳴動。");
+      add("A", "A-16", "自分が話している声が送話器から入り回路を経由して聞こえる音を【　】という。", "共鳴音", "側音", 1, "自声の回り込みは側音（サイドトーン）。");
+      add("A", "A-17", "側音が大きいと【　】。", "受話で相手の声が聞こえない", "送信者は大声で話す", 1, "側音が大きすぎると話しにくくなり声が小さくなる傾向。");
+      add("A", "A-18", "側音は、室内騒音などが送話器から入り、【　】。", "自分の耳に聞こえる", "相手に増幅して送る", 0, "送話器経由で受話器側へ回り込む。");
+      add("A", "A-19", "側音を調整するための回路は【　】。", "側音調整器", "コンパンダ", 0, "側音バランス回路（側音調整器）で調整。");
+      add("A", "A-20", "自分が話している声が送話器から入り回路を経由して戻ってくる現象は、【　】。", "音響エコー", "回線エコー", 1, "電気的反射によるものは回線エコー。");
+      add("A", "A-21", "ダイオードブリッジ回路は【　】の極性を一定に保つ。", "直流電圧", "選択信号", 0, "極性反転に対応しつつ内部直流を一定化。");
+      add("A", "A-22", "電話するときは【　】が形成され、電話機が応答すると呼び出し音は【　】。", "直流ループ／停止する", "交流ループ／鳴り続ける", 0, "オフフックで直流ループ形成、応答で呼出音停止。");
+      add("A", "A-23", "電話機が応答したことを知るには【　】を検出する。", "極性反転", "時報送出", 0, "応答時に局線の極性が反転する。");
+      add("A", "A-24", "加重平均による品質評価の方法は、平均オピニオン評価または【　】といわれる。", "R値", "MOS", 1, "MOS（Mean Opinion Score）。");
+      add("A", "A-25", "1.9GHz帯のデジタルコードレス電話は【　】といわれる。", "DECT", "PHS", 0, "現行の1.9GHz帯コードレスはDECT準拠。");
+      add("A", "A-26", "留守番電話機には、【　】で自動的に留守録にする機能を有するものがある。", "呼出回数", "着信回数", 0, "設定した呼出回数で応答・録音。");
+      add("A", "A-27", "押しボタン式ダイヤル電話機において、専用のボタンに特定の相手先を登録する機能を【　】ダイヤルという。", "ワンタッチ", "短縮", 0, "個別ボタン押下のみで発信する機能。");
+      add("A", "A-28", "送受器を手に持たずに通話できる多機能電話は【　】を防止する防側音特性が必要。", "漏話", "ハウリング", 1, "ハンズフリー通話では音響帰還（ハウリング）対策が重要。");
+      add("A", "A-29", "多機能電話で、オンフック状態で通話や外線ボタンで発振する方法を【　】ダイヤルという。", "プリセット", "オート", 0, "番号をメモリに一時保持してから送出。");
+      add("A", "A-30", "コードレス電話機には雑音抑制のための【　】回路を利用。", "ミキサ", "コンパンダ", 1, "送信側で圧縮・受信側で伸張するコンパンダ。");
+      add("A", "A-31", "第2世代コードレス電話は【　】のため、送受機を操作すると、接続回路は直流回路をひらく。", "発呼", "終話", 1, "オンフック（終話）で直流ループを開放。");
+      add("A", "A-32", "V.34モデムの最大通信速度は【　】。", "33.6k", "64k", 0, "V.34は33.6kbps、V.90は下り56kbps。");
+      add("A", "A-33", "MR方式は、MH方式と比較して、データ圧縮率が【　】。", "高い", "変わらない", 0, "2次元符号化のMRは1次元のMHより高圧縮。");
+      add("A", "A-34", "FAXの符号化のMHでは【　】の符号化を行う。", "1次元", "2次元", 0, "MHは1次元ランレングス符号化。");
+      add("A", "A-35", "FAXにおける同期で走査線の開始位置（開始点）を一致させるのは【　】同期。", "位相", "回数", 0, "位相同期で走査線の開始点を合わせる。");
+      add("A", "A-36", "FAXで画素分解の横方向の読取は【　】。", "主走査", "副走査", 0, "横方向が主走査、紙送り方向が副走査。");
+      add("A", "A-37", "G3FAXの符号化で、階層的二値画像圧縮を用いるものは【　】。", "MH", "JBIG", 1, "JBIGは階層的符号化にも対応。");
+      add("A", "A-38", "FAX通信の基本過程（送信）で、走査の次は【　】。", "光電変換", "記録変換", 0, "送信側は光電変換、受信側は記録変換。");
+      add("A", "A-39", "V.32の変復調装置は、2線式の回路を用いて、【　】による全二重通信が可能。", "エコーキャンセラ", "ピンポン伝送", 0, "V.32はエコーキャンセラ方式の全二重。");
+      add("A", "A-40", "リミッタはアナログ信号の一定【　】以上を取り除く。", "レベル", "周波数", 0, "振幅（レベル）制限を行う回路。");
+      add("A", "A-41", "変調器は、端末からの信号のマーク等に応じて、搬送波の【　】を変化。", "周波数", "位相", 0, "FSK等では周波数、PSKでは位相を変化。");
+      add("A", "A-42", "通話品質の尺度は【　】。", "明瞭度", "信頼度", 0, "明瞭度・了解度などが通話品質の尺度。");
+      add("A", "A-43", "コードレス電話の充電は汚れを避けるため【　】充電方式を採用。", "無接点", "急速", 0, "電磁誘導による無接点充電。");
+      add("A", "A-44", "FAXのCCDイメージセンサーは【　】を利用。", "光ファイバー", "半導体", 1, "半導体撮像素子で光信号を電気信号へ変換。");
+      add("A", "A-45", "電話の録音内容を遠隔操作で聞くためには【　】を入力して操作。", "暗証番号", "応答信号", 0, "セキュリティのため暗証番号認証を行う。");
+      add("A", "A-46", "送信出力を調整するのは【　】。", "減衰器", "受信フィルタ", 0, "アッテネータ（減衰器）でレベル調整。");
+      add("A", "A-47", "雑音などの不要成分を取り除くのは【　】。", "受信フィルタ", "スクランブル回路", 0, "フィルタで帯域外雑音を除去。");
+
+      // --- B: デジタルⅠ 確認ペーパー② (37問) ---
+      add("B", "B-1", "ISDNには通話・データを行う【　】と、制御信号などに使用するDチャネルがある。", "Bチャネル", "Dチャネル", 0, "基本インタフェースは2B+D。");
+      add("B", "B-2", "家庭などで使われるISDN基本インタフェースは【　】の独立したBチャネルを持つ。", "1つ", "2つ", 1, "Bチャネルは2本（64kbps×2）。");
+      add("B", "B-3", "ISDNのBチャネルの速度は【　】、Dチャネルの速度は【　】。", "64k／16k", "32k／32k", 0, "基本インタフェースはB:64kbps、D:16kbps。");
+      add("B", "B-4", "ISDNのバス配線の伝送ビットレート（理論上）は【　】。", "192k", "1024k", 0, "2B+D（144k）＋フレーム同期等＝192kbps。");
+      add("B", "B-5", "ISDNの参照構成のレイヤ1の終端は、機能群の【　】といわれる。", "NT1", "NT2", 0, "NT1は物理層終端（DSU等）。");
+      add("B", "B-6", "ISDNは同一インタフェース上で呼出ごとに回線交換かパケット交換を選択【　】。", "出来る", "出来ない", 0, "呼ごとに通信モードを選択可能。");
+      add("B", "B-7", "ISDNは同一インタフェース上に複数の端末を収容可能で、個々の端末は独立に通信が【　】。", "出来ない", "出来る", 1, "TEI等で識別し独立通信が可能。");
+      add("B", "B-8", "ネットワークコネクションの設定、維持、解放などの制御は、【　】の機能である。", "レイヤ3", "レイヤ2", 0, "呼制御はネットワーク層（レイヤ3）。");
+      add("B", "B-9", "ISDNネットワークで、複数端末を識別するのは【　】。", "レイヤ2", "レイヤ3", 0, "LAPDのTEI（レイヤ2）で端末識別。");
+      add("B", "B-10", "ISDNは同一インタフェース上にDチャネルでのアクセス制御に【　】をする。", "エコーチェック", "エコーキャンセラ", 0, "衝突検出のためDチャネルエコーチェックを行う。");
+      add("B", "B-11", "【　】はNT2の機能を有する。", "PBX", "変復調装置", 0, "PBXや構内交換機はNT2。");
+      add("B", "B-12", "ISDNにおけるレイヤ3の呼設定メッセージでは、【　】の指定・選択を行う。", "回線交換かパケット交換か", "フロー制御を行うか行わないか", 0, "ベアラ能力等で通信モードを指定。");
+      add("B", "B-13", "S/T点は機能群の【　】が存在しない。", "NT1", "NT2", 1, "S/T点と網側（U点）の間にNT1がある。");
+      add("B", "B-14", "ISDNでBチャネルはデータ伝送、【　】チャネルは制御信号。", "D", "H", 0, "制御信号はDチャネル。");
+      add("B", "B-15", "ISDNの最大デジタル伝送容量は2B+Dで【　】kbps。", "144", "192", 0, "64×2 + 16 = 144kbps。");
+      add("B", "B-16", "ISDNの理論上のバス配線上の伝送速度は【　】キロビット/秒。", "64", "192", 1, "バス配線上の伝送ビットレートは192kbps。");
+      add("B", "B-17", "ISDNのラインビットレートは【　】キロビット/秒。", "64", "320", 1, "TCMバースト伝送のラインビットレートは320kbps。");
+      add("B", "B-18", "ISDNのフレーム周期は【　】マイクロ秒。", "125", "250", 1, "I.430フレーム周期は250μs（4kHz）。");
+      add("B", "B-19", "ISDNのレイヤ1において伝送路符号は疑似3値符号【　】が用いられる。", "AMI", "CMI", 0, "代替マーク反転（AMI）符号。");
+      add("B", "B-20", "ISDNのレイヤ1は、正常なアクセスを確保するために【　】をする。", "エコーチェック", "エコーキャンセラ", 0, "Dチャネル衝突制御にエコーチェックを使用。");
+      add("B", "B-21", "ISDNのデータ伝送フレームは48ビットであり、先頭のビットは【　】といわれる。", "フレームビット", "FCS", 0, "先頭はフレーム同期用Fビット。");
+      add("B", "B-22", "ISDNで、最大260オクテットで構成される物は【　】フィールド。", "情報", "制御", 0, "LAPDの情報（I）フィールドは最大260オクテット。");
+      add("B", "B-23", "ISDNのFCS部分は2オクテットで構成されフレームの【　】を行う。", "誤り検査", "宛先アドレス指定", 0, "FCSはフレームチェックシーケンス。");
+      add("B", "B-24", "ISDNのLAPDにおいて、フレームの種別を識別するのは【　】フィールド。", "制御", "アドレス", 0, "制御フィールドでI/S/Uフレームを識別。");
+      add("B", "B-25", "複数端末の識別に使われるのは【　】フィールド。", "制御", "アドレス", 1, "アドレスフィールドにSAPIとTEIが含まれる。");
+      add("B", "B-26", "ISDNの特定符号“01111110”の8ビットから成る【　】により開始と終結が識別。", "フラグシーケンス", "制御フィールド", 0, "HDLC/LAPDのフラグシーケンス。");
+      add("B", "B-27", "NTとTEのデータ伝送フレーム（レイヤ1における1フレーム）は【　】ビット。", "68", "48", 1, "基本インタフェースのレイヤ1フレームは48ビット。");
+      add("B", "B-28", "ISDNにおいて【　】による非確認形情報転送手順は…。", "LAPD", "LAPB", 0, "ISDN Dチャネルのデータリンク制御はLAPD。");
+      add("B", "B-29", "ISDNは、LAPDによる非確認形情報転送手順は【　】は行わない。", "輻輳したときのフロー制御", "Uフレームによる制御情報の転送", 0, "非確認形では順序保証や輻輳フロー制御を行わない。");
+      add("B", "B-30", "ISDNは、LAPDによる【　】フレームの転送は、非確認形情報転送手順で行う。", "非番号制情報（UI）", "監視（S）", 0, "UIフレームは非確認形情報転送。");
+      add("B", "B-31", "ISDNのデータ伝送シーケンスは【　】を用いる。", "64kbpsのBチャネル", "64kbpsのDチャネル", 0, "回線交換のデータ転送はBチャネル。");
+      add("B", "B-32", "ISDNの切断・解放・解放完了シーケンスは【　】を用いる。", "16kbpsのDチャネル", "16kbpsのBチャネル", 0, "呼制御メッセージはDチャネルで送受信。");
+      add("B", "B-33", "ISDNの交換呼において、呼設定の次のシーケンスは【　】である。", "呼設定受付", "選択開始", 0, "発信側：呼設定→呼設定受付→呼出→応答。");
+      add("B", "B-34", "ISDN交換呼において、データ伝送の次のシーケンスは【　】。", "切断", "中断", 0, "データ転送→切断→解放→解放完了。");
+      add("B", "B-35", "ISDNの交換呼において、呼設定受付の次のシーケンスは【　】である。", "呼出", "選択", 0, "呼設定受付の次は呼出。");
+      add("B", "B-36", "ISDNの情報転送に関しては、【　】のどちらかで行われる。", "確認形と非確認形", "シリアルとパラレル", 0, "LAPDは確認形・非確認形情報転送を提供。");
+      add("B", "B-37", "ISDNの呼制御において、【　】を受信すると、発信端末からDチャネルを用いて呼設定受付メッセージを送出。", "Dチャネルを用いた呼設定メッセージ", "Dチャネルを用いた呼出メッセージ", 0, "呼設定受付で応答する。");
+
+      // --- C: デジタルⅡ+セキュリティ 確認ペーパー③ (43問) ---
+      add("C", "C-1", "ISDNのDSUでは、一般に【　】のモジュラジャックが端子として用いられる。", "RJ-11", "RJ-45", 1, "S/T点バス配線用は8極（RJ-45系）。");
+      add("C", "C-2", "ISDNのDSUでは、停電時でもサービスを維持するために、【　】を実装した電源回路による受電できる。", "電力分離フィルタ", "コーデック", 0, "局給電と信号を分離する。");
+      add("C", "C-3", "ISDNのDSUでは、停電時でもサービスを維持するために、【　】±10%の遠隔給電を受ける。", "39ミリアンペア", "15.4ワット", 0, "基本インタフェースの局給電電流の目安。");
+      add("C", "C-4", "DSUで、信号と電力を分けるのは【　】。", "等化器", "電力分離フィルタ", 1, "電力分離フィルタで分離。");
+      add("C", "C-5", "ISDNルータにはUSBポートがあるものがあるが、それをPCに接続すると【　】と同じ働きをする。", "端末アダプタ", "DSU", 0, "TA相当の機能を果たす。");
+      add("C", "C-6", "ISDNのDSUから端末の最大給電出力は【　】ミリワット。", "420", "220", 0, "基本インタフェースの制限値。");
+      add("C", "C-7", "ISDNの端末アダプタには、電話などを接続する【　】が複数用意される。", "6ピンモジュラジャック", "6ピンモジュラプラグ", 0, "装置側はジャック（メスコネクタ）。");
+      add("C", "C-8", "ISDNの端末アダプタには、バス配線に接続する【　】が用いられる。", "8ピンモジュラジャック", "12ピンモジュラプラグ", 0, "S/T点バス配線は8ピンジャック。");
+      add("C", "C-9", "DSUは業者（NTT）側の【　】と呼ばれる終端装置と対向して動作する。", "OCU", "OLT", 0, "メタリック回線終端装置はOCU。");
+      add("C", "C-10", "DSUの【　】は、電気通信事業者のOCUと対向して接続。", "加入者回線終端部", "アナログポート", 0, "網側終端部がOCUと対向。");
+      add("C", "C-11", "DSUは【　】終端回路の機能を持つ。", "線路", "バス", 0, "加入者線（線路）終端機能を持つ。");
+      add("C", "C-12", "ISDNのTAには、アナログ音声信号を【　】でPCMに変換。", "符号機", "変調回路", 0, "CODEC（符号機/復号機）でPCM化。");
+      add("C", "C-13", "DSUの【　】は、端末側のインタフェースを有している。", "端末インタフェース部", "アナログポート", 0, "S/T点側のインタフェース部。");
+      add("C", "C-14", "ISDNのTAには、インタフェース変換や【　】変換機能を有する。", "ユーザ速度", "位相", 0, "速度整合・アダプテーション機能。");
+      add("C", "C-15", "ISDNの複数のBチャネルを利用し、通話中に別の通話に応答する疑似キャッチフォンを行う操作を【　】という。", "フッキング", "特番ダイヤル", 0, "フッキング操作で切替。");
+      add("C", "C-16", "ISDNでは、Bチャネルを2本束ねて128Kbpsの通信を行う【　】転送が利用できる。", "バルク", "DMA", 0, "マルチリンク/バルク転送。");
+      add("C", "C-17", "ISDNのバルク転送は【　】通信とも呼ばれ、チャネルを自動調整する機能を備えるものもある。", "MP通信", "全二重", 0, "MP（Multilink PPP）通信。");
+      add("C", "C-18", "ISDNにG3FAX（アナログFAX）や電話を接続するためには【　】が必要。", "TA", "DSU", 0, "アナログ端末の収容にはTAが必要。");
+      add("C", "C-19", "ISDNでは、外線通話中に空いている【　】を利用して行う三者通話は疑似三者通話と言われる。", "Bチャネル", "アナログ回線", 0, "もう1本のBチャネルを活用。");
+      add("C", "C-20", "ISDN端末の標準端末は【　】。", "デジタル電話", "IP電話", 0, "Iインタフェース準拠のデジタル電話機。");
+      add("C", "C-21", "ISDN標準端末のFAXとしては、【　】が挙げられる。", "G3FAX", "G4FAX", 1, "G4FAXはデジタル網向け標準端末。");
+      add("C", "C-22", "G4FAX（デジタルFAX）は【　】と言われる2次元符号化方式で高速伝送をする。", "MMR", "MH", 0, "MMR（Modified Modified READ）。");
+      add("C", "C-23", "G4FAXはキャラクタ情報と画像情報を混在した【　】によりクラスが分類される。", "ミクストモード通信", "テレックス通信", 0, "ミクストモード通信に対応。");
+      add("C", "C-24", "自己増殖を繰り返すマルウェアを【　】という。", "ワーム", "トロイの木馬", 0, "ネットワーク経由で自己増殖するのがワーム。");
+      add("C", "C-25", "サーバーのサービスに接続して、ソフトウェアのバージョンや種類を推測する方法を【　】という。", "バナーチェック", "トラッシング", 0, "バナー情報の取得による調査。");
+      add("C", "C-26", "ピギーバックとは正規に入室する人の【　】不正に入室すること。", "背後について行き", "背後から暗証番号を盗み見て", 0, "共連れ入室（テールゲーティング/ピギーバック）。");
+      add("C", "C-27", "ハードディスクなどから、残っているデータや消去されたデータを復活させて取り出す行為を【　】という。", "データサルベージ", "フィッシング", 0, "復元・救出作業はデータサルベージ。");
+      add("C", "C-28", "ソフトウェアのバグや設計ミスである【　】をつくことで、バッファオーバーフローを起こす。", "セキュリティホール", "トロイの木馬", 0, "脆弱性（セキュリティホール）を悪用。");
+      add("C", "C-29", "パケットを大量に送りつけサービスを妨害する攻撃を【　】攻撃という。", "DoS", "ゼロデイ", 0, "Denial of Service攻撃。");
+      add("C", "C-30", "不正アクセスの中継点にされてしまうことを【　】といい、広告メールや勧誘メールを【　】という。", "踏み台／スパム", "ハニーポット／フリーメール", 0, "中継利用は踏み台、迷惑メールはスパム。");
+      add("C", "C-31", "グローバルIPとプライベートIPを変換して、ネットワークを保護する機能を【　】という。", "NAT", "DMZ", 0, "Network Address Translation。");
+      add("C", "C-32", "サーバーのセキュリティホールを連続したアクセスで探し出すことを【　】という。", "ポートスキャン", "スキミング", 0, "開いているポートやサービスを探索。");
+      add("C", "C-33", "パスワードを英単語等にしていると【　】攻撃により探し当てられる可能性がある。", "辞書", "DoS", 0, "辞書攻撃（ディクショナリアタック）。");
+      add("C", "C-34", "Webサイトでクレジットカード番号やパスワードを入力させ、不正に盗み出すことを【　】という。", "フィッシング", "スパム", 0, "偽サイト等へ誘導して認証情報を奪取。");
+      add("C", "C-35", "悪意のあるWebサイトを閲覧しただけで「料金をお支払いください」などと不当な料金を迫る行為を【　】という。", "ワンクリック詐欺", "フィッシング", 0, "不当請求を行う手口。");
+      add("C", "C-36", "コンピューターに意図的に脆弱性を持たせ、攻撃を観測・調査する方法を【　】という。", "ハニーポット", "バックドア", 0, "おとりシステムはハニーポット。");
+      add("C", "C-37", "ウイルス対策ソフトウェアで用いられるデータベースファイルは【　】ファイルといわれる。", "ウイルス定義", "テキスト", 0, "パターンファイル・定義ファイル。");
+      add("C", "C-38", "サーバー側でアプリケーションやデータなどの資源を管理するシステムを【　】という。", "シンクライアント", "リッチクライアント", 0, "端末側に極力データを残さない構成。");
+      add("C", "C-39", "情報セキュリティの【　】とは利用者が必要なときに、情報資産にアクセス出来ることである。", "可用性", "機密性", 0, "CIAのAvailability（可用性）。");
+      add("C", "C-40", "情報の盗聴に有効なのは【　】である。", "暗号化", "デジタル署名", 0, "盗聴対策は暗号化、改ざん・なりすまし対策は署名。");
+      add("C", "C-41", "データベースの情報漏洩を引き起こすのは【　】。", "セッションハイジャック", "SQLインジェクション", 1, "入力値にSQL文を混入させる攻撃。");
+      add("C", "C-42", "PCに【　】パスワードを設定すると電源投入時のセキュリティが向上。", "BIOS", "サーバ", 0, "UEFI/BIOSパスワードで起動制御。");
+      add("C", "C-43", "ユーザーが気付かないうちに勝手に、ソフトウェアをインストールされ、情報を盗み出すのは【　】。", "ランサムウェア", "スパイウェア", 1, "情報を窃取するのはスパイウェア。");
+
+      // --- D: 接続工事 確認ペーパー④ (40問) ---
+      add("D", "D-1", "ジャックローゼットは【　】が挟まれる。", "コンデンサと抵抗", "コンデンサのみ", 1, "電話機等のベル鳴動用等にコンデンサを挿入。");
+      add("D", "D-2", "交換機側から試験を行うとき、アナログ加入者線の【　】試験はオフフックで行う。", "直流ループ抵抗", "絶縁抵抗", 0, "直流ループ抵抗測定はループ形成が必要。");
+      add("D", "D-3", "600Vビニル絶縁電線の記号は【　】。", "IV", "CV", 0, "単心ビニル絶縁電線はIV。");
+      add("D", "D-4", "接地抵抗の値は、土の【　】ほど小さくなる。", "水分含有量が大きい", "温度が高い", 0, "含水率が高いと大地抵抗率は下がる。");
+      add("D", "D-5", "【　】は、屋内線を機械的に保護。", "ワイヤプロテクタ", "PF管", 0, "ケーブルの交差・保護部材。");
+      add("D", "D-6", "合成樹脂で出来ており、可とう性（曲がる）があり、自己消火性（耐燃性）があるのは【　】。", "PF管", "CD管", 0, "CD管は原則コンクリート埋設用で耐燃性なし。");
+      add("D", "D-7", "硬質ビニル管の両端には屋内線を損傷しないように【　】が取り付けられる。", "ツバ", "ワイヤプロテクタ", 0, "ブッシング（ツバ・グロメット等）で保護。");
+      add("D", "D-8", "屋内線が断線した場合の保安器の抵抗は【　】。", "無限大", "ゼロ", 0, "開放（断線）状態では抵抗は無限大。");
+      add("D", "D-9", "ISDNの電気特性試験には、静電容量試験、外来電圧試験、【　】試験がある。", "絶縁抵抗", "符号誤り", 0, "絶縁抵抗試験を実施。");
+      add("D", "D-10", "ISDNの電気特性試験である【　】試験では、測定値が既定値を大きく超えると良好。", "絶縁抵抗", "ループ抵抗", 0, "絶縁抵抗は高いほど良好。");
+      add("D", "D-11", "アナログテスタの直流電圧測定における固有誤差は【　】に対するパーセントで規定されている。", "最大目盛値", "指示値", 0, "最大目盛値基準（階級表示）。");
+      add("D", "D-12", "PTCサーミスタは【　】によって抵抗が増加し、過電流を阻止する機能を有している。", "自己発熱", "帰還回路", 0, "正温度係数により温度上昇で抵抗増大。");
+      add("D", "D-13", "直流回路を開くことなく通電状態のまま直流電流を測定できるのは【　】。", "クランプメータ", "静電型テスタ", 0, "クランプメータ（直流対応型）。");
+      add("D", "D-14", "ISDNの終端には【　】オーム±5%の終端抵抗を内蔵したモジュラジャックを付ける。", "100", "600", 0, "S/T点バス配線の終端抵抗は100Ω。");
+      add("D", "D-15", "ループバック2試験の、折り返し点は【　】である。", "DSU", "TA", 0, "DSU側で折り返す試験。");
+      add("D", "D-16", "TEを接続用ジャックに接続するコードは短距離受動バスの場合、最長【　】メートル以下。", "10", "25", 0, "短距離受動バスのコード長制限。");
+      add("D", "D-17", "PVC屋内線は【　】とするのが標準。", "AC対とBD対", "AB対とCD対", 0, "標準の対構成はAC対・BD対。");
+      add("D", "D-18", "PVCケーブルの基本はAC（青茶）・BD（白黒）で、Aが白ならCは【　】。", "青", "黒", 0, "対の対応関係を確認。");
+      add("D", "D-19", "DSUから端末機器までのT線の極性を確認するにはテスタの【　】測定機能を用いる。", "直流電圧", "抵抗", 0, "直流電圧で極性を判別。");
+      add("D", "D-20", "配線設備の【　】が低くなると、電流が流れ雑音が増す。", "絶縁抵抗", "熱抵抗", 0, "絶縁劣化で漏洩電流・雑音が増加。");
+      add("D", "D-21", "ポイントツーマルチポイントの最大配線長はポイントツーポイントと【　】。", "比較して短い", "同じである", 0, "バス配線は反射等の制約で短くなる。");
+      add("D", "D-22", "不明な電流値を測るときは【　】レンジで、【　】に接続。", "最大／直列", "最小／並列", 0, "電流計は直列、最大レンジから開始。");
+      add("D", "D-23", "停電しても基本電話サービスを維持するために、DSUとTE間は【　】で給電。", "ファントムモード", "コモンモード", 0, "ファントム給電方式。");
+      add("D", "D-24", "ファントムモードは【　】を利用し、【　】の信号対のみを利用。", "T線及びR線／2対", "R線のみ／4対", 0, "送受信2対を用いたファントム給電。");
+      add("D", "D-25", "ISDNはバス配線工事で最大【　】台まで接続。", "8台", "4台", 0, "S/T点バス配線は最大8台（アクティブは4台等）。");
+      add("D", "D-26", "TAとアナログ電話はRJ11と呼ばれる【　】のケーブルで接続。", "4線式", "2線式", 1, "アナログ電話は2線式で接続。");
+      add("D", "D-27", "DSUとTAは【　】線式のバス配線で接続。", "4", "8", 0, "S/T点バス配線は4線式（送信2・受信2）。");
+      add("D", "D-28", "T線の極性はテスタの【　】測定機能を用いることがある。", "直流電圧", "交流電圧", 0, "直流電圧測定で確認。");
+      add("D", "D-29", "G3FAXは、ISDNのTAの【　】端子に接続。", "アナログ", "S/T", 0, "アナログポートに接続。");
+      add("D", "D-30", "G4FAXは【　】ポートに接続。", "S/T", "データ", 0, "デジタル端末はS/Tポートへ接続。");
+      add("D", "D-31", "アナログ電話機はDSUの【　】に接続すると不具合。", "S/Tポート", "アナログ電話ポート", 0, "DSUはデジタル信号のため直接接続不可。");
+      add("D", "D-32", "DSU内蔵型のTAにパソコンを接続するには【　】を接続する。", "データポート（DTE）", "S/Tポート", 0, "PCインタフェースへ接続。");
+      add("D", "D-33", "G4FAXに【　】のケーブルを接続すると不具合。", "2線式", "4線式", 0, "G4FAXは4線式S/T点接続。");
+      add("D", "D-34", "終端抵抗をつけるのは、DSUから【　】の機器であり、【　】を防ぐ。", "最遠端／反射", "最近端／透過", 0, "インピーダンス不整合による反射を防止。");
+      add("D", "D-35", "ポイントツーポイントの場合はDSUとG4FAXの極性は【　】。", "反転しても良い", "反転してはならない", 1, "P-P接続では極性反転不可。");
+      add("D", "D-36", "ポイントツーマルチポイントで4線式のバス配線で接続されるのは【　】。", "DSUとTA", "TAとアナログ電話機", 0, "DSU-TA間がバス配線。");
+      add("D", "D-37", "DSUとTAを接続する場合は4線式のバス配線で、【　】と接続。", "アナログ端子", "S/T端子", 1, "S/T端子で接続。");
+      add("D", "D-38", "アナログ回線からISDNに変更する際、ルートの変更等が無ければ既設配線をそのまま【　】。", "利用できない", "利用できる", 1, "条件を満たせば既設メタリック線を流用可能。");
+      add("D", "D-39", "DSUとTEの間の電気反射を防ぐために【　】を用いる。", "スプリッタ", "TR（終端抵抗）", 1, "終端抵抗（TR）で反射を抑制。");
+      add("D", "D-40", "リバーススイッチは【　】の極性切替に用いる。", "TA・TB", "L1・L2", 1, "回線側L1/L2の反転に対応。");
+
+      return list;
+    })();
+
+    const STORAGE_KEY = "kounin_2taku_167_v1";
+
+    let state = {
+      cat: "ALL",
+      shuffle: false,
+      index: 0,
+      order: QUESTIONS.map((q) => q.id),
+      history: {} // id -> { correct: boolean, chosen: number }
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+      }
+    } catch (e) {
+      console.warn("履歴の読み込みに失敗しました:", e);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("履歴の保存に失敗しました:", e);
+      }
+    }
+
+    function getFilteredQuestions() {
+      const idToQ = new Map(QUESTIONS.map((q) => [q.id, q]));
+      const ordered = state.order.map((id) => idToQ.get(id)).filter(Boolean);
+
+      if (state.cat === "ALL") return ordered;
+      if (state.cat === "WRONG") {
+        return ordered.filter((q) => state.history[q.id] && !state.history[q.id].correct);
+      }
+      return ordered.filter((q) => q.cat === state.cat);
+    }
+
+    function updateStats(pool) {
+      const total = pool.length;
+      const answered = pool.filter((q) => state.history[q.id]).length;
+      const correct = pool.filter((q) => state.history[q.id]?.correct).length;
+      const rate = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById("statAnswered").textContent = `${answered} / ${total}`;
+      document.getElementById("statCorrect").textContent = `${correct}`;
+      document.getElementById("statRate").textContent = `${rate}%`;
+      document.getElementById("progressBar").style.width = `${total > 0 ? (answered / total) * 100 : 0}%`;
+    }
+
+    function render() {
+      const pool = getFilteredQuestions();
+      updateStats(pool);
+
+      document.querySelectorAll(".cat-tab").forEach((btn) => {
+        const active = btn.dataset.cat === state.cat;
+        btn.className = active
+          ? "cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white"
+          : "cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+
+      const shuffleBtn = document.getElementById("btnShuffle");
+      shuffleBtn.textContent = `シャッフル: ${state.shuffle ? "ON" : "OFF"}`;
+      shuffleBtn.className = state.shuffle
+        ? "px-3 py-2 text-xs sm:text-sm rounded-xl bg-indigo-600/30 hover:bg-indigo-600/40 border border-indigo-400 text-indigo-200 font-medium"
+        : "px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium";
+
+      const quizCard = document.getElementById("quizCard");
+      const emptyState = document.getElementById("emptyState");
+
+      if (pool.length === 0) {
+        quizCard.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      quizCard.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+
+      if (state.index >= pool.length) state.index = 0;
+      if (state.index < 0) state.index = pool.length - 1;
+
+      const q = pool[state.index];
+      document.getElementById("badgeCat").textContent = q.label;
+      document.getElementById("badgeNum").textContent = `第${state.index + 1}問 / ${pool.length}問（通算 #${q.id}）`;
+      document.getElementById("jumpInput").max = pool.length;
+      document.getElementById("jumpInput").value = state.index + 1;
+
+      document.getElementById("questionText").textContent = q.q;
+      document.getElementById("rawSource").textContent = `選択肢（中点区切り）: ${q.options[0]} ・ ${q.options[1]}`;
+
+      document.getElementById("choiceLeftText").textContent = q.options[0];
+      document.getElementById("choiceRightText").textContent = q.options[1];
+
+      const leftBtn = document.getElementById("choiceLeft");
+      const rightBtn = document.getElementById("choiceRight");
+      const baseBtnClass = "choice-btn group text-left p-5 rounded-2xl bg-slate-950/90 hover:bg-indigo-950/50 border-2 border-slate-700 hover:border-indigo-400 flex items-center gap-4";
+      leftBtn.className = baseBtnClass;
+      rightBtn.className = baseBtnClass;
+
+      const feedbackBox = document.getElementById("feedbackBox");
+      const rec = state.history[q.id];
+
+      if (rec) {
+        feedbackBox.classList.remove("hidden");
+        const isCorrect = rec.correct;
+        feedbackBox.className = isCorrect
+          ? "rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-950/30 space-y-2"
+          : "rounded-2xl p-4 sm:p-5 border border-rose-500/40 bg-rose-950/30 space-y-2";
+        document.getElementById("feedbackTitle").textContent = isCorrect ? "正解！" : "不正解（要復習）";
+        document.getElementById("feedbackTitle").className = isCorrect
+          ? "font-bold text-base sm:text-lg text-emerald-300"
+          : "font-bold text-base sm:text-lg text-rose-300";
+        document.getElementById("feedbackAnswer").textContent = `正解: ${q.answer === 0 ? "左" : "右"}「${q.options[q.answer]}」`;
+        document.getElementById("feedbackNote").textContent = q.note || "確認ペーパーの該当項目を復習しましょう。";
+
+        const chosenBtn = rec.chosen === 0 ? leftBtn : rightBtn;
+        const correctBtn = q.answer === 0 ? leftBtn : rightBtn;
+        correctBtn.className = "choice-btn text-left p-5 rounded-2xl bg-emerald-950/50 border-2 border-emerald-400 flex items-center gap-4";
+        if (!isCorrect) {
+          chosenBtn.className = "choice-btn text-left p-5 rounded-2xl bg-rose-950/50 border-2 border-rose-400 flex items-center gap-4";
+        }
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+    }
+
+    function answerQuestion(side) {
+      const pool = getFilteredQuestions();
+      if (pool.length === 0) return;
+      const q = pool[state.index];
+      state.history[q.id] = {
+        chosen: side,
+        correct: side === q.answer
+      };
+      saveState();
+      render();
+    }
+
+    document.getElementById("choiceLeft").addEventListener("click", () => answerQuestion(0));
+    document.getElementById("choiceRight").addEventListener("click", () => answerQuestion(1));
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      state.index -= 1;
+      render();
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      state.index += 1;
+      render();
+    });
+
+    document.getElementById("btnJump").addEventListener("click", () => {
+      const pool = getFilteredQuestions();
+      const val = parseInt(document.getElementById("jumpInput").value, 10);
+      if (!Number.isNaN(val) && val >= 1 && val <= pool.length) {
+        state.index = val - 1;
+        render();
+      }
+    });
+
+    document.querySelectorAll(".cat-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cat = btn.dataset.cat;
+        state.index = 0;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("btnBackAll").addEventListener("click", () => {
+      state.cat = "ALL";
+      state.index = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnShuffle").addEventListener("click", () => {
+      state.shuffle = !state.shuffle;
+      if (state.shuffle) {
+        const arr = QUESTIONS.map((q) => q.id);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.order = arr;
+      } else {
+        state.order = QUESTIONS.map((q) => q.id);
+      }
+      state.index = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.history = {};
+      state.index = 0;
+      saveState();
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement?.id === "jumpInput") return;
+      if (e.key === "1" || e.key === "ArrowLeft") {
+        answerQuestion(0);
+      } else if (e.key === "2" || e.key === "ArrowRight") {
+        answerQuestion(1);
+      } else if (e.key === "Enter") {
+        state.index += 1;
+        render();
+      }
+    });
+
+    document.getElementById("subtitleCount").textContent = `全${QUESTIONS.length}問（確認ペーパー①〜④）`;
+    render();
+  </script>
+</body>
+</html>
