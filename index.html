@@ -1,664 +1,1342 @@
-<!-- ... existing code ... -->
-  <header class="sticky top-0 z-20 bg-slate-900/90 backdrop-blur border-b border-slate-800">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <button id="btnHome" class="w-9 h-9 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-indigo-300 font-bold text-sm" title="ホームへ戻る">
-          2択
-        </button>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
-            端末設備 2択一問一答
-          </h1>
-          <p class="text-xs text-slate-400" id="subtitleCount">全167問（確認ペーパー①〜④）</p>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工事担任者 2択一問一答アプリ (167問)</title>
+  <style>
+    /* 外部CDNに依存しない自己完結型スタイル（モバイル・オフライン・プレビュー対応） */
+    :root {
+      color-scheme: dark;
+      --bg: #020617;
+      --panel: #0f172a;
+      --panel-2: #090d16;
+      --panel-3: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-sub: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ヘッダー */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--panel-3);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: #6366f1;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #10b981;
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-danger-soft {
+      background: var(--rose-soft);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+    }
+
+    /* メインコンテナ */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 28px;
+      }
+    }
+
+    .stack-lg > * + * {
+      margin-top: 20px;
+    }
+
+    .stack-md > * + * {
+      margin-top: 14px;
+    }
+
+    .stack-sm > * + * {
+      margin-top: 8px;
+    }
+
+    /* ヒーロー・統計 */
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lap-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    @media (min-width: 640px) {
+      .hero-title {
+        font-size: 30px;
+      }
+    }
+
+    .hero-desc {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .stat-emerald { color: #34d399; }
+    .stat-amber { color: #fbbf24; }
+    .stat-indigo { color: #a5b4fc; }
+
+    /* 分野選択 */
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text-sub);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: #818cf8;
+      color: #fff;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 分野別進捗 */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .cat-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .cat-meta {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      margin-top: 10px;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--panel-3);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    /* クイズ画面 */
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text-sub);
+    }
+
+    .tag-accent {
+      background: var(--accent-soft);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #c7d2fe;
+    }
+
+    .tag-warn {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 640px) {
+      .question-text {
+        font-size: 22px;
+      }
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .choices-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      background: var(--panel-2);
+      transition: border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .choice-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .choice-label {
+      margin-top: 6px;
+      font-size: 17px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .feedback-box {
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+    }
+
+    .feedback-box.ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--emerald-soft);
+    }
+
+    .feedback-box.ng {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: var(--rose-soft);
+    }
+
+    .feedback-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .feedback-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-sub);
+      overflow-wrap: anywhere;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .jump-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .jump-input {
+      width: 84px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    /* リザルト画面 */
+    .result-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .review-list {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .review-q {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .review-a {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #34d399;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">2択</span>
+          <span class="brand-title">工事担任者 2択一問一答 (167問)</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btnHome" class="btn btn-sm">ホーム</button>
+          <button type="button" id="btnShuffle" class="btn btn-sm">シャッフル: OFF</button>
+          <button type="button" id="btnReset" class="btn btn-sm btn-danger-soft">履歴リセット</button>
         </div>
       </div>
+    </header>
 
-      <div class="flex items-center gap-2">
-        <button id="btnHeaderHome" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">
-          ホーム
-        </button>
-        <button id="btnShuffle" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">
-          シャッフル: OFF
-        </button>
-        <button id="btnReset" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 font-medium">
-          履歴リセット
-        </button>
-      </div>
-    </div>
-  </header>
+    <main class="container">
+      <!-- ホーム画面 -->
+      <section id="homeView" class="stack-lg">
+        <div class="card stack-lg">
+          <div class="hero-top">
+            <div>
+              <h1 class="hero-title">端末設備 2択一問一答</h1>
+              <p class="hero-desc">確認ペーパー①〜④（A:47問 / B:37問 / C:43問 / D:40問 = 全167問）。中点「・」等で区切られた左右から選びます。</p>
+            </div>
+            <span id="homeLapBadge" class="lap-pill">第1周目</span>
+          </div>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
-    <!-- ホーム画面 -->
-    <section id="homeScreen" class="space-y-6">
-      <div class="bg-gradient-to-br from-indigo-950/70 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">今周回の回答数</div>
+              <div id="statAnswered" class="stat-value">0 / 167</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">今周回の正答率</div>
+              <div id="statAccuracy" class="stat-value stat-emerald">0%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">要復習（累計）</div>
+              <div id="statReview" class="stat-value stat-amber">0問</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">完了周回数</div>
+              <div id="statLaps" class="stat-value stat-indigo">0周</div>
+            </div>
+          </div>
+
           <div>
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-              2026年度版 確認ペーパー対応
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-3">
-              周回学習で確実に合格ラインへ
-            </h2>
-            <p class="text-sm text-slate-300 mt-1">
-              中点「・」で区切られた左右から選ぶ2択一問一答。全問終了後はリザルトからそのまま2週目へ進めます。
-            </p>
+            <div class="section-label">出題範囲を選ぶ</div>
+            <div id="categoryChips" class="filter-row"></div>
           </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl px-5 py-4 text-center">
-            <div class="text-xs text-slate-400">現在の周回</div>
-            <div class="text-2xl font-bold text-indigo-300" id="homeLap">1周目</div>
+
+          <div class="cta-row">
+            <button type="button" id="btnStartContinue" class="btn btn-primary">学習を始める / 続きから</button>
+            <button type="button" id="btnStartReview" class="btn">要復習のみ解く</button>
+            <button type="button" id="btnOpenResult" class="btn">リザルトを見る</button>
+            <button type="button" id="btnRestartLap" class="btn">この周回を最初から</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-            <div class="text-xs text-slate-400">総問題数</div>
-            <div class="text-xl font-bold text-white mt-1">167問</div>
+        <div id="categoryProgressGrid" class="cat-grid"></div>
+      </section>
+
+      <!-- クイズ画面 -->
+      <section id="quizView" class="card stack-lg hidden">
+        <div class="quiz-meta">
+          <div class="tag-row">
+            <span id="qCatTag" class="tag tag-accent">A: 端末設備技術</span>
+            <span id="qNumTag" class="tag">第1問</span>
+            <span id="qLapTag" class="tag">第1周目</span>
+            <span id="qReviewTag" class="tag tag-warn hidden">要復習</span>
           </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-            <div class="text-xs text-slate-400">今周の解答済</div>
-            <div class="text-xl font-bold text-emerald-400 mt-1" id="homeAnswered">0 / 167</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-            <div class="text-xs text-slate-400">今周の正答率</div>
-            <div class="text-xl font-bold text-indigo-300 mt-1" id="homeRate">0%</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-            <div class="text-xs text-slate-400">要復習</div>
-            <div class="text-xl font-bold text-amber-300 mt-1" id="homeWrong">0問</div>
-          </div>
+          <div id="qProgressText" class="stat-label">1 / 167</div>
         </div>
 
-        <div class="flex flex-wrap gap-3">
-          <button id="btnStartQuiz" class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25">
-            学習を始める / 続きから
-          </button>
-          <button id="btnStartWrong" class="px-5 py-3.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold text-sm sm:text-base">
-            要復習のみ解く
-          </button>
-          <button id="btnOpenResult" class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm sm:text-base">
-            リザルトを見る
-          </button>
-          <button id="btnHomeRestartLap" class="px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-sm sm:text-base">
-            この周回を最初から
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="homeCourseCards"></div>
-    </section>
-
-    <!-- クイズ画面 -->
-    <section id="quizScreen" class="hidden space-y-5">
-      <!-- フィルター＆統計 -->
-      <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-2" id="categoryTabs" role="tablist" aria-label="分野フィルター">
-            <button data-cat="ALL" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white">すべて (167)</button>
-            <button data-cat="A" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">A: 端末設備技術</button>
-            <button data-cat="B" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">B: デジタルⅠ</button>
-            <button data-cat="C" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">C: デジタルⅡ+Sec</button>
-            <button data-cat="D" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">D: 接続工事</button>
-            <button data-cat="WRONG" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700">要復習のみ</button>
-          </div>
-          <span id="quizLapBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-            1周目
-          </span>
+        <div class="progress-track">
+          <div id="qProgressBar" class="progress-fill" style="width: 0%;"></div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 text-center">
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
-            <div class="text-xs text-slate-400">解答済み</div>
-            <div class="text-lg sm:text-xl font-bold text-white" id="statAnswered">0 / 0</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
-            <div class="text-xs text-slate-400">正解数</div>
-            <div class="text-lg sm:text-xl font-bold text-emerald-400" id="statCorrect">0</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
-            <div class="text-xs text-slate-400">正答率</div>
-            <div class="text-lg sm:text-xl font-bold text-indigo-300" id="statRate">0%</div>
-          </div>
+        <h2 id="qText" class="question-text"></h2>
+
+        <div id="choicesBox" class="choices-grid"></div>
+
+        <div id="feedbackBox" class="feedback-box hidden">
+          <div id="feedbackTitle" class="feedback-title"></div>
+          <div id="feedbackSub" class="feedback-sub"></div>
         </div>
 
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        <div class="quiz-footer">
+          <div class="cta-row">
+            <button type="button" id="btnPrev" class="btn btn-sm">前へ</button>
+            <button type="button" id="btnNext" class="btn btn-sm btn-primary">次へ</button>
+          </div>
+          <div class="jump-form">
+            <input type="number" id="jumpInput" class="jump-input" min="1" max="167" placeholder="番号" />
+            <button type="button" id="btnJump" class="btn btn-sm">移動</button>
+          </div>
         </div>
       </section>
 
-      <!-- クイズカード -->
-      <section id="quizCard" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-          <div class="flex items-center gap-2">
-            <span id="badgeCat" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-semibold">A</span>
-            <span id="badgeNum" class="text-slate-400 font-medium">第1問 / 167問</span>
+      <!-- リザルト画面 -->
+      <section id="resultView" class="card stack-lg hidden">
+        <div class="result-banner">
+          <div>
+            <h2 id="resultTitle" class="hero-title">周回リザルト</h2>
+            <p id="resultSubtitle" class="hero-desc"></p>
           </div>
-          <div class="flex items-center gap-2">
-            <label for="jumpInput" class="text-xs text-slate-400">番号移動:</label>
-            <input id="jumpInput" type="number" min="1" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-400" />
-            <button id="btnJump" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">移動</button>
+          <div class="cta-row">
+            <button type="button" id="btnNextLap" class="btn btn-success">そのまま次の周回へ</button>
+            <button type="button" id="btnBackHome" class="btn btn-primary">ホームに戻る</button>
           </div>
         </div>
 
-        <div class="space-y-2">
-          <p id="questionText" class="text-lg sm:text-2xl font-bold leading-relaxed text-white"></p>
-          <p id="rawSource" class="text-xs text-slate-500 break-all"></p>
-        </div>
-
-        <!-- 2択ボタン（中点・で区切った左右） -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="choicesGrid">
-          <button id="choiceLeft" data-side="0" class="choice-btn group text-left p-5 rounded-2xl bg-slate-950/90 hover:bg-indigo-950/50 border-2 border-slate-700 hover:border-indigo-400 flex items-center gap-4">
-            <span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 group-hover:bg-indigo-500/30 border border-slate-600 flex items-center justify-center font-bold text-indigo-300">
-              左
-            </span>
-            <span id="choiceLeftText" class="text-base sm:text-lg font-semibold text-white"></span>
-          </button>
-
-          <button id="choiceRight" data-side="1" class="choice-btn group text-left p-5 rounded-2xl bg-slate-950/90 hover:bg-indigo-950/50 border-2 border-slate-700 hover:border-indigo-400 flex items-center gap-4">
-            <span class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 group-hover:bg-indigo-500/30 border border-slate-600 flex items-center justify-center font-bold text-indigo-300">
-              右
-            </span>
-            <span id="choiceRightText" class="text-base sm:text-lg font-semibold text-white"></span>
-          </button>
-        </div>
-
-        <!-- フィードバック -->
-        <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div id="feedbackTitle" class="font-bold text-base sm:text-lg"></div>
-            <span id="feedbackAnswer" class="text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg bg-slate-950/60"></span>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">回答数</div>
+            <div id="resAnswered" class="stat-value">0</div>
           </div>
-          <p id="feedbackNote" class="text-sm text-slate-200 leading-relaxed"></p>
+          <div class="stat-box">
+            <div class="stat-label">正解数</div>
+            <div id="resCorrect" class="stat-value stat-emerald">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">正答率</div>
+            <div id="resRate" class="stat-value stat-indigo">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">要復習</div>
+            <div id="resReview" class="stat-value stat-amber">0</div>
+          </div>
         </div>
 
-        <!-- ナビゲーション -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-          <button id="btnPrev" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200">
-            ← 前の問題
-          </button>
-          <div class="text-xs text-slate-400 hidden sm:block">
-            ショートカット: <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">1</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">←</kbd> 左、
-            <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">2</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">→</kbd> 右、
-            <kbd class="px-1.5 py-0.5 bg-slate-800 rounded">Enter</kbd> 次へ
-          </div>
-          <button id="btnNext" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white">
-            次の問題 →
-          </button>
+        <div>
+          <div class="section-label">間違えた問題・要復習一覧</div>
+          <div id="reviewList" class="review-list"></div>
         </div>
       </section>
+    </main>
+  </div>
 
-      <!-- 空状態（要復習が0件のとき） -->
-      <section id="emptyState" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-3">
-        <p class="text-xl font-bold text-emerald-400">要復習の問題はありません！</p>
-        <p class="text-sm text-slate-400">すべての問題に正解済みか、まだ間違えた記録がありません。</p>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button id="btnBackAll" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white">
-            すべての問題に戻る
-          </button>
-          <button id="btnEmptyHome" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200">
-            ホームへ戻る
-          </button>
-        </div>
-      </section>
-    </section>
-
-    <!-- リザルト画面 -->
-    <section id="resultScreen" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-      <div class="text-center space-y-2">
-        <span id="resultLapBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-          1周目 リザルト
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-bold text-white">お疲れさまでした！</h2>
-        <p class="text-sm text-slate-400" id="resultSubtitle">現在の対象範囲の集計結果です。</p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">解答数</div>
-          <div class="text-2xl font-bold text-white mt-1" id="resAnswered">0 / 0</div>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">正解数</div>
-          <div class="text-2xl font-bold text-emerald-400 mt-1" id="resCorrect">0</div>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">不正解（要復習）</div>
-          <div class="text-2xl font-bold text-rose-400 mt-1" id="resWrong">0</div>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">正答率</div>
-          <div class="text-2xl font-bold text-indigo-300 mt-1" id="resRate">0%</div>
-        </div>
-      </div>
-
-      <div class="space-y-2" id="resultBreakdown"></div>
-
-      <div class="flex flex-wrap justify-center gap-3 pt-2">
-        <button id="btnNextLap" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25">
-          そのまま次の周回へ進む →
-        </button>
-        <button id="btnRetrySameLap" class="px-5 py-3.5 rounded-2xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-semibold text-sm sm:text-base">
-          この周回をもう一度解く
-        </button>
-        <button id="btnResultWrongOnly" class="px-5 py-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-sm sm:text-base">
-          間違えた問題だけ復習
-        </button>
-        <button id="btnResultHome" class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm sm:text-base">
-          ホームへ戻る
-        </button>
-      </div>
-    </section>
-  </main>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-// ... existing code ...
-    const STORAGE_KEY = "kounin_2taku_167_v2";
+    (function () {
+      'use strict';
 
-    let state = {
-      screen: "HOME", // "HOME" | "QUIZ" | "RESULT"
-      lap: 1,
-      cat: "ALL",
-      shuffle: false,
-      index: 0,
-      order: QUESTIONS.map((q) => q.id),
-      history: {} // id -> { correct: boolean, chosen: number }
-    };
+      const CATEGORIES = {
+        ALL: { label: 'すべて (167)', short: 'すべて' },
+        A: { label: 'A: 端末設備技術 (47)', short: 'A: 端末設備技術' },
+        B: { label: 'B: デジタルⅠ (37)', short: 'B: デジタルⅠ' },
+        C: { label: 'C: デジタルⅡ+Sec (43)', short: 'C: デジタルⅡ+Sec' },
+        D: { label: 'D: 接続工事 (40)', short: 'D: 接続工事' }
+      };
 
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        state = { ...state, ...parsed };
-      }
-    } catch (e) {
-      console.warn("履歴の読み込みに失敗しました:", e);
-    }
+      // 167問データ（A:47, B:37, C:43, D:40）
+      const RAW_QUESTIONS = [
+        // A: 端末設備技術 (47問)
+        ['A', 1, '発信端末から交換機へと送信する加入者線信号として 【発呼信号・発信音】 などがある。', '発呼信号', '発信音', 0],
+        ['A', 2, 'トーンリンガ回路をもつ電話機は、【発振回路・サウンダ】 を用いて呼び出し音を鳴らす。', '発振回路', 'サウンダ', 1],
+        ['A', 3, '発信、着信の電話機相互において、授受効率を良くするためにはインピーダンスを【整合・結合】 させる必要がある。', '整合', '結合', 0],
+        ['A', 4, 'PB信号発振回路にはLSIを使用し2周波ダイヤル信号を合成する 【シンセサイザ・アナライザ】 方式を採用。', 'シンセサイザ', 'アナライザ', 0],
+        ['A', 5, 'PSTNを介して押しボタン操作により、【ステップバイステップ・エンドツーエンド】 でデータ伝送が可能。', 'ステップバイステップ', 'エンドツーエンド', 1],
+        ['A', 6, '平常時に電源コードを抜いた状態でも電話ができる電話機は停電時に【使える・使えない】', '使える', '使えない', 0],
+        ['A', 7, 'FAXは停電時に送信と受信が 【可能・不可能】', '可能', '不可能', 1],
+        ['A', 8, '3秒間で0.5秒間隔に1100ヘルツのトーンが聞こえるのは【相手がFAX・転送電話】', '相手がFAX', '転送電話', 0],
+        ['A', 9, '0ボタンを押すと 【2個・10個】 のダイヤルパルスが送出される。', '2個', '10個', 1],
+        ['A', 10, 'メモリダイヤル電話機の回路では、着信側が応答したことを発信者で検出する機能である 【極性検知・トーンリンガ】 回路を持つ。', '極性検知', 'トーンリンガ', 0],
+        ['A', 11, 'エコーキャンセラには疑似エコーの【位相を反転させた信号・位相と同じ信号】 を加える。', '位相を反転させた信号', '位相と同じ信号', 0],
+        ['A', 12, '押しボタン式電話機は選択信号としてダイヤルパルス、【DP・MF】 を送出する。', 'DP', 'MF', 1],
+        ['A', 13, '加入者線信号方式において、ダイヤルトーンを聴取できた場合、交換機が 【発呼検出中・選択信号受信準備完了】 の状態を判断。', '発呼検出中', '選択信号受信準備完了', 1],
+        ['A', 14, 'アナログ電話が受話器でビジートーンを聴取した場合、【通信相手の応答待ち・中継線が全塞がり】 などであることを判断。', '通信相手の応答待ち', '中継線が全塞がり', 1],
+        ['A', 15, '家庭用にある押しボタンダイヤル式電話機で、着信音が鳴るのは交換機からの【呼出信号・応答信号】', '呼出信号', '応答信号', 0],
+        ['A', 16, '自分が話している声が送話器から入り回路を経由して聞こえる音を【共鳴音・側音】 という。', '共鳴音', '側音', 1],
+        ['A', 17, '側音が大きいと 【受話で相手の声が聞こえない・送信者は大声で話す】', '受話で相手の声が聞こえない', '送信者は大声で話す', 1],
+        ['A', 18, '側音は、室内騒音などが送話器から入り、【自分の耳に聞こえる・相手に増幅して送る】', '自分の耳に聞こえる', '相手に増幅して送る', 0],
+        ['A', 19, '側音を調整するための回路は 【側音調整器・コンパンダ】。', '側音調整器', 'コンパンダ', 0],
+        ['A', 20, '自分が話している声が送話器から入り回路を経由して戻ってくる現象は、【音響エコー・回線エコー】。', '音響エコー', '回線エコー', 1],
+        ['A', 21, 'ダイオードブリッジ回路は【直流電圧・選択信号】 の極性を一定に保つ。', '直流電圧', '選択信号', 0],
+        ['A', 22, '電話するときは【直流ループ・交流ループ】 が形成され、電話機が応答すると呼び出し音は【停止する・鳴り続ける】。', '直流ループ', '交流ループ', 0],
+        ['A', 23, '電話機が応答したことを知るには 【極性反転・時気送出】 を用いる。', '極性反転', '時気送出', 0],
+        ['A', 24, '加重平均による品質評価の方法は、平均オピニオン評価または 【R値・MOS】 といわれる。', 'R値', 'MOS', 1],
+        ['A', 25, '1.9GHz帯のデジタルコードレス電話は 【DECT・PHS】 といわれる。', 'DECT', 'PHS', 0],
+        ['A', 26, '留守番電話機には、着信回数で自動的に留守録にする 【着信モニタ・トールセーバ】 機能を有するものがある。', '着信モニタ', 'トールセーバ', 1],
+        ['A', 27, '押しボタン式ダイヤル電話機において、専用のボタンに特定の相手先を登録する機能を【ワンタッチ・短縮】 ダイヤルという。', 'ワンタッチ', '短縮', 0],
+        ['A', 28, '送受器を手に持たずに通話できる多機能電話は【漏話・ハウリング】 を防止する防側音特性が必要。', '漏話', 'ハウリング', 1],
+        ['A', 29, '多機能電話で、オンフック状態で通話や外線ボタンで発振する方法を 【プリセット・オート】 ダイヤルという。', 'プリセット', 'オート', 0],
+        ['A', 30, 'コードレス電話機には雑音抑制のための【ミキサ・コンパンダ】 回路を利用。', 'ミキサ', 'コンパンダ', 1],
+        ['A', 31, '第2世代コードレス電話は【発呼・終話】 のため、送受機を操作すると、接続回路は直流回路をひらく。', '発呼', '終話', 1],
+        ['A', 32, 'V.29モデムは 【9.6k・14.4k】 ビット/秒である。', '9.6k', '14.4k', 0],
+        ['A', 33, 'MR方式は、MH方式と比較して、データ圧縮率が 【高い・変わらない】。', '高い', '変わらない', 0],
+        ['A', 34, 'FAXの符号化のMHでは【1次元・2次元】 の符号化を行う。', '1次元', '2次元', 0],
+        ['A', 35, 'FAXにおける同期で走査線の開始位置（開始点）を一致させるのは 【位相・回数】 同期。', '位相', '回数', 0],
+        ['A', 36, 'FAXで画素分解は、【位相・回転】 同期を用いる。', '位相', '回転', 0],
+        ['A', 37, 'G3FAXの符号化で、階層的二値画像圧縮を用いるものは、【MH・JBIG】。', 'MH', 'JBIG', 1],
+        ['A', 38, 'FAX通信の基本過程は、送信において下から同期→走査→【光電変換・記録変換】。', '光電変換', '記録変換', 0],
+        ['A', 39, 'V.32の変復調装置は、2線式の回路を用いて、【エコーキャンセラ・ピンポン伝送】 による全二重通信が可能。', 'エコーキャンセラ', 'ピンポン伝送', 0],
+        ['A', 40, 'リミッタはアナログ信号の一定 【レベル・周波数】 以上を取り除く。', 'レベル', '周波数', 0],
+        ['A', 41, '変調器は、端末からの信号のマーク等に応じて、搬送波の【周波数・位相】 を変化させる。', '周波数', '位相', 1],
+        ['A', 42, '通話品質の尺度は 【明瞭度・信頼度】。', '明瞭度', '信頼度', 0],
+        ['A', 43, 'コードレス電話の充電は汚れを避けるため【無接点・急速】 充電方式を採用。', '無接点', '急速', 0],
+        ['A', 44, 'FAXのCCDイメージセンサーは【光ファイバー・半導体】 を利用。', '光ファイバー', '半導体', 1],
+        ['A', 45, '電話の録音内容を遠隔操作で聞くためには【暗証番号・応答信号】 を入力して操作。', '暗証番号', '応答信号', 0],
+        ['A', 46, '送信出力を調整するのは【減衰器・受信フィルタ】。', '減衰器', '受信フィルタ', 0],
+        ['A', 47, '雑音などの不要成分を取り除くのは 【受信フィルタ・スクランブル回路】。', '受信フィルタ', 'スクランブル回路', 0],
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("履歴の保存に失敗しました:", e);
-      }
-    }
+        // B: デジタルⅠ (37問)
+        ['B', 1, 'ISDNにはインターネット接続や電話の通話を行う 【Bチャネル・Dチャネル】 と制御用チャネルがある。', 'Bチャネル', 'Dチャネル', 0],
+        ['B', 2, '家庭などで使われるISDN基本インタフェースは、独立したBチャネルを 【1つ・2つ】 持つ。', '1つ', '2つ', 1],
+        ['B', 3, 'ISDNのBチャネルの速度は1秒間に 【64k・32k】 ビットである。', '64k', '32k', 0],
+        ['B', 4, 'ISDNのDチャネルの速度は1秒間に 【32k・16k】 ビットである。', '32k', '16k', 1],
+        ['B', 5, 'ISDNの2B+Dの合計情報速度は1秒間に 【144k・256k】 ビットである。', '144k', '256k', 0],
+        ['B', 6, 'ISDNの理論上のバス配線上の伝送速度は 【192k・1024k】 ビット/秒である。', '192k', '1024k', 0],
+        ['B', 7, 'ISDNの参照構成のレイヤ1の終端は、機能群の 【NT1・NT2】 といわれる。', 'NT1', 'NT2', 0],
+        ['B', 8, '【アナログ電話機・デジタル回線終端装置】 は、NT1の機能を有する。', 'アナログ電話機', 'デジタル回線終端装置', 1],
+        ['B', 9, 'ISDNは同一インタフェース上で呼出ごとに回線交換かパケット交換を選択 【出来る・出来ない】。', '出来る', '出来ない', 0],
+        ['B', 10, 'ISDNは同一インタフェース上に複数の端末を収容可能であり、個々の端末は独立に通信が 【出来ない・出来る】。', '出来ない', '出来る', 1],
+        ['B', 11, 'ネットワークコネクションの設定、維持、解放などの制御は、【レイヤ3・レイヤ2】 の機能である。', 'レイヤ3', 'レイヤ2', 0],
+        ['B', 12, 'ISDNネットワークで、複数端末を識別するのは 【レイヤ2・レイヤ3】。', 'レイヤ2', 'レイヤ3', 0],
+        ['B', 13, 'ISDNは同一インタフェース上にDチャネルでのアクセス制御に 【エコーチェック・エコーキャンセラ】 をする。', 'エコーチェック', 'エコーキャンセラ', 0],
+        ['B', 14, '【PBX・変復調装置】 はNT2の機能を有する。', 'PBX', '変復調装置', 0],
+        ['B', 15, 'ISDNにおけるレイヤ3の【呼設定・呼出】 メッセージでは、回線交換かパケット交換かの指定を行う。', '呼設定', '呼出', 0],
+        ['B', 16, 'S/T点は機能群の 【NT1・NT2】 が存在しない点である。', 'NT1', 'NT2', 1],
+        ['B', 17, 'ISDNでBチャネルはデータ伝送、【D・H】 チャネルは制御信号に用いられる。', 'D', 'H', 0],
+        ['B', 18, 'ISDNの最大デジタル伝送容量は2B+Dで 【144・192】 kbps。', '144', '192', 0],
+        ['B', 19, 'ISDNのラインビットレートは 【64・320】 キロビット/秒。', '64', '320', 1],
+        ['B', 20, 'ISDNのフレーム周期は 【125・250】 マイクロ秒。', '125', '250', 0],
+        ['B', 21, 'ISDNのレイヤ1において伝送路符号は疑似3値符号 【AMI・CMI】 が用いられる。', 'AMI', 'CMI', 0],
+        ['B', 22, 'ISDNのデータ伝送フレームは48ビットであり、先頭のビットは 【フレームビット・FCS】 といわれる。', 'フレームビット', 'FCS', 0],
+        ['B', 23, 'ISDNで、最大260オクテットで構成されるのは 【情報・制御】 フィールド。', '情報', '制御', 0],
+        ['B', 24, 'ISDNのFCS部分は2オクテットで構成されフレームの【誤り検査・宛先アドレス指定】 を行う。', '誤り検査', '宛先アドレス指定', 0],
+        ['B', 25, 'ISDNのLAPDにおいて、フレームの種別を識別するのは 【制御・アドレス】 フィールド。', '制御', 'アドレス', 0],
+        ['B', 26, '複数端末の識別に使われるのは 【制御・アドレス】 フィールド。', '制御', 'アドレス', 1],
+        ['B', 27, 'ISDNの特定符号“01111110”の8ビットから成る 【フラグシーケンス・制御】 フィールドにより開始と終結を識別。', 'フラグシーケンス', '制御', 0],
+        ['B', 28, 'NTとTEのデータ伝送フレーム（レイヤ1における1フレーム）は 【68・48】 ビット。', '68', '48', 1],
+        ['B', 29, 'ISDNにおいて 【LAPD・LAPB】 による非確認形情報転送手順が用いられる。', 'LAPD', 'LAPB', 0],
+        ['B', 30, 'ISDNのLAPDによる非確認形情報転送手順は 【輻輳したときのフロー制御・Uフレームによる制御情報の転送】 は行わない。', '輻輳したときのフロー制御', 'Uフレームによる制御情報の転送', 0],
+        ['B', 31, 'ISDNは、LAPDによる 【非番号制情報UI・監視】 フレームの転送を非確認形情報転送手順で行う。', '非番号制情報UI', '監視', 0],
+        ['B', 32, 'ISDNのデータ伝送シーケンスは 【64kbpsのBチャネル・64kbpsのDチャネル】 を用いる。', '64kbpsのBチャネル', '64kbpsのDチャネル', 0],
+        ['B', 33, 'ISDNの切断・解放・解放完了シーケンスは 【16kbpsのDチャネル・16kbpsのBチャネル】 を用いる。', '16kbpsのDチャネル', '16kbpsのBチャネル', 0],
+        ['B', 34, 'ISDNの交換呼において、呼設定の次のシーケンスは 【呼設定受付・選択開始】 である。', '呼設定受付', '選択開始', 0],
+        ['B', 35, 'ISDN交換呼において、データ伝送の次のシーケンスは 【切断・中断】。', '切断', '中断', 0],
+        ['B', 36, 'ISDNの情報転送に関しては、【確認形と非確認形・シリアルとパラレル】 のどちらかで行われる。', '確認形と非確認形', 'シリアルとパラレル', 0],
+        ['B', 37, 'ISDNの呼制御において、【Dチャネルを用いた呼設定メッセージ・Dチャネルを用いた呼出メッセージ】 を受信すると呼設定受付を送出。', 'Dチャネルを用いた呼設定メッセージ', 'Dチャネルを用いた呼出メッセージ', 0],
 
-    function getFilteredQuestions() {
-      const idToQ = new Map(QUESTIONS.map((q) => [q.id, q]));
-      const ordered = state.order.map((id) => idToQ.get(id)).filter(Boolean);
+        // C: デジタルⅡ+セキュリティ (43問)
+        ['C', 1, 'ISDNのDSUでは、一般に 【RJ-11・RJ-45】 のモジュラジャックが端子として用いられる。', 'RJ-11', 'RJ-45', 1],
+        ['C', 2, 'ISDNのDSUでは、停電時でもサービスを維持するために、【電力分離フィルタ・コーデック】 を実装した電源回路で受電できる。', '電力分離フィルタ', 'コーデック', 0],
+        ['C', 3, 'ISDNのDSUでは、停電時でもサービスを維持するために、【39ミリアンペア・15.4ワット】 ±10%の遠隔給電を受ける。', '39ミリアンペア', '15.4ワット', 0],
+        ['C', 4, 'DSUで、信号と電力を分けるのは 【等化器・電力分離フィルタ】。', '等化器', '電力分離フィルタ', 1],
+        ['C', 5, 'ISDNルータにUSBポートがありPCに接続すると 【端末アダプタ・DSU】 と同じ働きをする。', '端末アダプタ', 'DSU', 0],
+        ['C', 6, 'ISDNのDSUから端末の最大給電出力は 【420・220】 ミリワット。', '420', '220', 0],
+        ['C', 7, 'ISDNの端末アダプタには、電話などを接続する 【6ピンモジュラジャック・6ピンモジュラプラグ】 が複数用意される。', '6ピンモジュラジャック', '6ピンモジュラプラグ', 0],
+        ['C', 8, 'ISDNの端末アダプタには、バス配線に接続する 【8ピンモジュラジャック・12ピンモジュラプラグ】 が用いられる。', '8ピンモジュラジャック', '12ピンモジュラプラグ', 0],
+        ['C', 9, 'DSUは業者（NTT）側の 【OCU・OLT】 と呼ばれる終端装置と対向して動作する。', 'OCU', 'OLT', 0],
+        ['C', 10, 'DSUの【加入者回線終端部・アナログポート】 は、電気通信事業者のOCUと対向して接続。', '加入者回線終端部', 'アナログポート', 0],
+        ['C', 11, 'DSUは【線路・バス】 終端回路の機能を持つ。', '線路', 'バス', 0],
+        ['C', 12, 'ISDNのTAには、アナログ音声信号を 【符号機・変調回路】 でPCMに変換。', '符号機', '変調回路', 0],
+        ['C', 13, 'DSUの【端末インタフェース部・アナログポート】 は、S/T点のインタフェースを有する。', '端末インタフェース部', 'アナログポート', 0],
+        ['C', 14, 'ISDNのTAには、インタフェース変換や 【ユーザー速度・位相】 変換機能を有する。', 'ユーザー速度', '位相', 0],
+        ['C', 15, 'ISDNの複数のBチャネルを利用し、通話中に別の通話に応答する疑似キャッチフォンを 【フッキング・特番ダイヤル】 という。', 'フッキング', '特番ダイヤル', 0],
+        ['C', 16, 'ISDNでは、Bチャネルを2本束ねて128kbpsの通信を行う 【バルク・DMA】 転送が利用できる。', 'バルク', 'DMA', 0],
+        ['C', 17, 'ISDNのバルク転送は 【MP通信・全二重】 通信とも呼ばれる。', 'MP通信', '全二重', 0],
+        ['C', 18, 'ISDNにG3FAX（アナログFAX）や電話を接続するためには 【TA・DSU】 が必要。', 'TA', 'DSU', 0],
+        ['C', 19, 'ISDNでは、外線通話中に空いている 【Bチャネル・アナログ回線】 を利用して行う三者通話は疑似三者通話といわれる。', 'Bチャネル', 'アナログ回線', 0],
+        ['C', 20, 'ISDN端末の標準端末は 【デジタル電話・IP電話】。', 'デジタル電話', 'IP電話', 0],
+        ['C', 21, 'ISDN標準端末のFAXとしては、【G3FAX・G4FAX】 が挙げられる。', 'G3FAX', 'G4FAX', 1],
+        ['C', 22, 'G4FAX（デジタルFAX）は 【MMR・MH】 といわれる2次元符号化方式で高速伝送をする。', 'MMR', 'MH', 0],
+        ['C', 23, 'G4FAXはキャラクタ情報と画像情報を混在した 【ミクストモード通信・テレックス通信】 によりクラスが分類される。', 'ミクストモード通信', 'テレックス通信', 0],
+        ['C', 24, '自己増殖を繰り返すマルウェアを 【ワーム・トロイの木馬】 という。', 'ワーム', 'トロイの木馬', 0],
+        ['C', 25, 'サーバーのサービスに接続して、ソフトウェアのバージョンや種類を推測する方法を 【バナーチェック・トラッシング】 という。', 'バナーチェック', 'トラッシング', 0],
+        ['C', 26, 'ピギーバックとは正規に入室する人の【背後について行き・背後から暗証番号を盗み見て】 不正に入室すること。', '背後について行き', '背後から暗証番号を盗み見て', 0],
+        ['C', 27, 'ハードディスクなどから、残っているデータや消去されたデータを復活させて取り出す行為を【データサルベージ・フィッシング】 という。', 'データサルベージ', 'フィッシング', 0],
+        ['C', 28, 'ソフトウェアのバグや設計ミスである 【セキュリティホール・トロイの木馬】 をつくことで、バッファオーバーフローを起こす。', 'セキュリティホール', 'トロイの木馬', 0],
+        ['C', 29, 'パケットを大量に送りつけセキュリティホールを悪用する攻撃を 【DoS・ゼロデイ】 攻撃という。', 'DoS', 'ゼロデイ', 0],
+        ['C', 30, '不正アクセスの中継点にされてしまうことを 【踏み台・ハニーポット】 という。', '踏み台', 'ハニーポット', 0],
+        ['C', 31, 'グローバルIPとプライベートIPを変換して、ネットワークを保護する機能を 【NAT・DMZ】 という。', 'NAT', 'DMZ', 0],
+        ['C', 32, 'サーバーのセキュリティホールを連続したアクセスで探し出すことを 【ポートスキャン・スキミング】 という。', 'ポートスキャン', 'スキミング', 0],
+        ['C', 33, 'パスワードを英単語等にしていると 【辞書・DoS】 攻撃により探し当てられる可能性がある。', '辞書', 'DoS', 0],
+        ['C', 34, 'Webサイトでクレジットカード番号やパスワードを入力させ、不正に盗み出すことを 【フィッシング・スパム】 という。', 'フィッシング', 'スパム', 0],
+        ['C', 35, '悪意のあるWebサイトを閲覧しただけで不当な料金を迫る行為を 【ワンクリック詐欺・フィッシング】 という。', 'ワンクリック詐欺', 'フィッシング', 0],
+        ['C', 36, 'コンピュータに意図的に脆弱性を持たせ、調査する方法を 【ハニーポット・バックドア】 という。', 'ハニーポット', 'バックドア', 0],
+        ['C', 37, 'ウイルス対策ソフトウェアで用いられるデータベースファイルは 【ウイルス定義・テキスト】 ファイルといわれる。', 'ウイルス定義', 'テキスト', 0],
+        ['C', 38, 'サーバー側でアプリケーションやデータなどの資源を管理するシステムを 【シンクライアント・リッチクライアント】 という。', 'シンクライアント', 'リッチクライアント', 0],
+        ['C', 39, '情報セキュリティの 【可用性・機密性】 とは利用者が必要なときに、情報資産にアクセスできることである。', '可用性', '機密性', 0],
+        ['C', 40, '情報の盗聴に有効なのは 【暗号化・デジタル署名】 である。', '暗号化', 'デジタル署名', 0],
+        ['C', 41, 'データベースの情報漏洩を引き起こすのは 【セッションハイジャック・SQLインジェクション】。', 'セッションハイジャック', 'SQLインジェクション', 1],
+        ['C', 42, 'PCに【BIOS・サーバ】 パスワードを設定すると電源投入時のセキュリティが向上する。', 'BIOS', 'サーバ', 0],
+        ['C', 43, 'ユーザーが気付かないうちに勝手にソフトウェアをインストールされ、情報を盗み出すのは 【ランサムウェア・スパイウェア】。', 'ランサムウェア', 'スパイウェア', 1],
 
-      if (state.cat === "ALL") return ordered;
-      if (state.cat === "WRONG") {
-        return ordered.filter((q) => state.history[q.id] && !state.history[q.id].correct);
-      }
-      return ordered.filter((q) => q.cat === state.cat);
-    }
-
-    function applyOrder(shuffle) {
-      const arr = QUESTIONS.map((q) => q.id);
-      if (shuffle) {
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-      }
-      state.order = arr;
-    }
-
-    function updateStats(pool) {
-      const total = pool.length;
-      const answered = pool.filter((q) => state.history[q.id]).length;
-      const correct = pool.filter((q) => state.history[q.id]?.correct).length;
-      const rate = answered > 0 ? Math.round((correct / answered) * 100) : 0;
-
-      document.getElementById("statAnswered").textContent = `${answered} / ${total}`;
-      document.getElementById("statCorrect").textContent = `${correct}`;
-      document.getElementById("statRate").textContent = `${rate}%`;
-      document.getElementById("progressBar").style.width = `${total > 0 ? (answered / total) * 100 : 0}%`;
-    }
-
-    function renderHome() {
-      const total = QUESTIONS.length;
-      const answered = QUESTIONS.filter((q) => state.history[q.id]).length;
-      const correct = QUESTIONS.filter((q) => state.history[q.id]?.correct).length;
-      const wrong = QUESTIONS.filter((q) => state.history[q.id] && !state.history[q.id].correct).length;
-      const rate = answered > 0 ? Math.round((correct / answered) * 100) : 0;
-
-      document.getElementById("homeLap").textContent = `${state.lap}周目`;
-      document.getElementById("homeAnswered").textContent = `${answered} / ${total}`;
-      document.getElementById("homeRate").textContent = `${rate}%`;
-      document.getElementById("homeWrong").textContent = `${wrong}問`;
-
-      const courses = [
-        { cat: "A", title: "A: 端末設備技術", sub: "確認ペーパー①" },
-        { cat: "B", title: "B: デジタルⅠ", sub: "確認ペーパー②" },
-        { cat: "C", title: "C: デジタルⅡ+Sec", sub: "確認ペーパー③" },
-        { cat: "D", title: "D: 接続工事", sub: "確認ペーパー④" }
+        // D: 接続工事 (40問)
+        ['D', 1, 'ジャックローゼットは 【コンデンサと抵抗・コンデンサのみ】 が挟まれる。', 'コンデンサと抵抗', 'コンデンサのみ', 0],
+        ['D', 2, '交換機側から試験を行うとき、アナログ加入者線の【直流ループ抵抗・絶縁抵抗】 試験はオフフックで行う。', '直流ループ抵抗', '絶縁抵抗', 0],
+        ['D', 3, '600Vビニル絶縁電線の記号は 【IV・CV】。', 'IV', 'CV', 0],
+        ['D', 4, '接地抵抗の値は、土の【水分含有量が大きい・温度が高い】 ほど小さくなる。', '水分含有量が大きい', '温度が高い', 0],
+        ['D', 5, '【ワイヤプロテクタ・PF管】 は、屋内線を機械的に保護する。', 'ワイヤプロテクタ', 'PF管', 0],
+        ['D', 6, '合成樹脂でできており、可とう性があり、自己消火性があるのは 【PF管・CD管】。', 'PF管', 'CD管', 0],
+        ['D', 7, '硬質ビニル管の両端には屋内線を損傷しないように 【ツバ・ワイヤプロテクタ】 が取り付けられる。', 'ツバ', 'ワイヤプロテクタ', 0],
+        ['D', 8, '屋内線が断線した場合の保安器の抵抗は 【無限大・ゼロ】。', '無限大', 'ゼロ', 0],
+        ['D', 9, 'ISDNの電気特性試験には、静電容量試験、外来電圧試験、【絶縁抵抗・符号誤り】 試験がある。', '絶縁抵抗', '符号誤り', 0],
+        ['D', 10, 'ISDNの電気特性試験である 【絶縁抵抗・ループ抵抗】 試験では、測定値が既定値を大きく超えると良好。', '絶縁抵抗', 'ループ抵抗', 0],
+        ['D', 11, 'アナログテスタの直流電圧測定における固有誤差は【最大目盛値・指示値】 に対するパーセントで規定されている。', '最大目盛値', '指示値', 0],
+        ['D', 12, 'PTCサーミスタは 【自己発熱・帰還回路】 によって抵抗が増加し、過電流を阻止する。', '自己発熱', '帰還回路', 0],
+        ['D', 13, '直流回路を開くことなく通電状態のままで直流電流を測定できるのは 【クランプメータ・静電型テスタ】。', 'クランプメータ', '静電型テスタ', 0],
+        ['D', 14, 'ISDNの終端には 【100・600】 オーム±5%の終端抵抗を内蔵したモジュラジャックを付ける。', '100', '600', 0],
+        ['D', 15, 'ループバック2試験の折り返し点は 【DSU・TA】 である。', 'DSU', 'TA', 0],
+        ['D', 16, 'TEを接続用ジャックに接続するコードは短距離受動バスの場合、最長 【10・25】 メートル以下。', '10', '25', 1],
+        ['D', 17, 'PVC屋内線は 【AC対とBD対・AB対とCD対】 とするのが標準。', 'AC対とBD対', 'AB対とCD対', 0],
+        ['D', 18, 'PVCケーブルの基本は 【AC(青茶)BD(白黒)・AC(青白)BD(茶黒)】 である。', 'AC(青茶)BD(白黒)', 'AC(青白)BD(茶黒)', 0],
+        ['D', 19, 'DSUから端末機器までのT線の極性を確認するにはテスタの【直流電圧・抵抗】 測定機能を用いる。', '直流電圧', '抵抗', 0],
+        ['D', 20, '配線設備の【絶縁抵抗・熱抵抗】 が低くなると、電流が流れ雑音が増す。', '絶縁抵抗', '熱抵抗', 0],
+        ['D', 21, 'ポイントツーマルチポイントの最大配線長はポイントツーポイントと 【比較して短い・同じである】。', '比較して短い', '同じである', 0],
+        ['D', 22, 'アナログテスタは【交流電圧・直流電圧】 が測れず、不明な電流値は最大レンジで接続する。', '交流電圧', '直流電圧', 0],
+        ['D', 23, '停電しても基本電話サービスを維持するために、DSUとTE間は 【ファントムモード・コモンモード】 で給電。', 'ファントムモード', 'コモンモード', 0],
+        ['D', 24, 'ファントムモードは 【T線及びR線・R線のみ】 を利用する。', 'T線及びR線', 'R線のみ', 0],
+        ['D', 25, 'ISDNはバス配線工事で最大 【8台・4台】 まで接続できる。', '8台', '4台', 0],
+        ['D', 26, 'TAとアナログ電話はRJ11と呼ばれる 【4線式・2線式】 のケーブルで接続する。', '4線式', '2線式', 1],
+        ['D', 27, 'DSUとTAは 【4・8】 線式のバス配線で接続。', '4', '8', 0],
+        ['D', 28, 'T線の極性はテスタの【直流電圧・交流電圧】 測定機能を用いることがある。', '直流電圧', '交流電圧', 0],
+        ['D', 29, 'G3FAXは、ISDNのTAの 【アナログ・S/T】 端子に接続。', 'アナログ', 'S/T', 0],
+        ['D', 30, 'G4FAXはISDNの 【S/T・データ】 ポートに接続。', 'S/T', 'データ', 0],
+        ['D', 31, 'アナログ電話機はDSUの【S/Tポート・アナログ電話ポート】 に接続すると不具合。', 'S/Tポート', 'アナログ電話ポート', 0],
+        ['D', 32, 'DSU内蔵型のTAにパソコンを接続するには 【データポート(DTE)・S/Tポート】 を接続する。', 'データポート(DTE)', 'S/Tポート', 0],
+        ['D', 33, 'G4FAXに 【2線式・4線式】 のケーブルを接続すると不具合。', '2線式', '4線式', 0],
+        ['D', 34, '終端抵抗をつけるのは、DSUから 【最遠端・最近端】 の機器であり、反射を防ぐ。', '最遠端', '最近端', 0],
+        ['D', 35, 'ポイントツーポイントの場合はDSUとG4FAXの極性は 【反転しても良い・反転してはならない】。', '反転しても良い', '反転してはならない', 1],
+        ['D', 36, 'ポイントツーマルチポイントで4線式のバス配線で接続されるのは 【DSUとTA・TAとアナログ電話機】。', 'DSUとTA', 'TAとアナログ電話機', 0],
+        ['D', 37, 'DSUとTAを接続する場合は4線式のバス配線で、【アナログ端子・S/T端子】 と接続。', 'アナログ端子', 'S/T端子', 0],
+        ['D', 38, 'アナログ回線からISDNに変更する際、ルート変更等がなければ既設配線をそのまま 【利用できない・利用できる】。', '利用できない', '利用できる', 1],
+        ['D', 39, 'DSUとTEの間の電気反射を防ぐために 【スプリッタ・TR】 を用いる。', 'スプリッタ', 'TR', 1],
+        ['D', 40, 'リバーススイッチは 【TA・TB・L1L2】 のうち回線極性切替に用いる。', 'TA/TB', 'L1L2', 1]
       ];
 
-      const container = document.getElementById("homeCourseCards");
-      container.innerHTML = courses.map((c) => {
-        const qs = QUESTIONS.filter((q) => q.cat === c.cat);
-        const ans = qs.filter((q) => state.history[q.id]).length;
-        const ok = qs.filter((q) => state.history[q.id]?.correct).length;
-        const pct = ans > 0 ? Math.round((ok / ans) * 100) : 0;
-        return `
-          <button data-start-cat="${c.cat}" class="text-left bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 transition space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="font-bold text-white text-base">${c.title}</div>
-                <div class="text-xs text-slate-400">${c.sub}（${qs.length}問）</div>
-              </div>
-              <span class="text-sm font-bold text-indigo-300">${pct}%</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-500" style="width:${(ans / qs.length) * 100}%"></div>
-            </div>
-            <div class="text-xs text-slate-400">解答済み: ${ans} / ${qs.length}</div>
-          </button>
-        `;
-      }).join("");
+      const QUESTIONS = RAW_QUESTIONS.map((item, idx) => ({
+        id: idx + 1,
+        cat: item[0],
+        num: item[1],
+        text: item[2],
+        choices: [item[3], item[4]],
+        answer: item[5]
+      }));
 
-      container.querySelectorAll("[data-start-cat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.cat = btn.dataset.startCat;
-          state.index = 0;
-          state.screen = "QUIZ";
-          saveState();
-          render();
-        });
-      });
-    }
+      const STORAGE_KEY = 'koji_2choice_quiz_v3';
 
-    function renderResult() {
-      const pool = state.cat === "WRONG"
-        ? QUESTIONS.filter((q) => state.history[q.id] && !state.history[q.id].correct)
-        : state.cat === "ALL"
-          ? QUESTIONS
-          : QUESTIONS.filter((q) => q.cat === state.cat);
-
-      const total = pool.length;
-      const answered = pool.filter((q) => state.history[q.id]).length;
-      const correct = pool.filter((q) => state.history[q.id]?.correct).length;
-      const wrong = pool.filter((q) => state.history[q.id] && !state.history[q.id].correct).length;
-      const rate = answered > 0 ? Math.round((correct / answered) * 100) : 0;
-
-      document.getElementById("resultLapBadge").textContent = `${state.lap}周目 リザルト`;
-      document.getElementById("resultSubtitle").textContent =
-        state.cat === "ALL" ? "全4分野（167問）の集計結果です。" : `選択中フィルター（${state.cat}）の集計結果です。`;
-      document.getElementById("resAnswered").textContent = `${answered} / ${total}`;
-      document.getElementById("resCorrect").textContent = `${correct}`;
-      document.getElementById("resWrong").textContent = `${wrong}`;
-      document.getElementById("resRate").textContent = `${rate}%`;
-
-      const cats = ["A", "B", "C", "D"];
-      document.getElementById("resultBreakdown").innerHTML = cats.map((cat) => {
-        const qs = QUESTIONS.filter((q) => q.cat === cat);
-        const ok = qs.filter((q) => state.history[q.id]?.correct).length;
-        const pct = Math.round((ok / qs.length) * 100);
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs text-slate-300">
-              <span>分野 ${cat}</span>
-              <span>${ok} / ${qs.length}（${pct}%）</span>
-            </div>
-            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const nextLapBtn = document.getElementById("btnNextLap");
-      nextLapBtn.textContent = `そのまま${state.lap + 1}周目へ進む →`;
-    }
-
-    function render() {
-      const homeScreen = document.getElementById("homeScreen");
-      const quizScreen = document.getElementById("quizScreen");
-      const resultScreen = document.getElementById("resultScreen");
-
-      homeScreen.classList.toggle("hidden", state.screen !== "HOME");
-      quizScreen.classList.toggle("hidden", state.screen !== "QUIZ");
-      resultScreen.classList.toggle("hidden", state.screen !== "RESULT");
-
-      const shuffleBtn = document.getElementById("btnShuffle");
-      shuffleBtn.textContent = `シャッフル: ${state.shuffle ? "ON" : "OFF"}`;
-      shuffleBtn.className = state.shuffle
-        ? "px-3 py-2 text-xs sm:text-sm rounded-xl bg-indigo-600/30 hover:bg-indigo-600/40 border border-indigo-400 text-indigo-200 font-medium"
-        : "px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium";
-
-      if (state.screen === "HOME") {
-        renderHome();
-        return;
-      }
-      if (state.screen === "RESULT") {
-        renderResult();
-        return;
+      function defaultState() {
+        return {
+          view: 'home',
+          category: 'ALL',
+          shuffle: false,
+          reviewOnly: false,
+          lap: 1,
+          completedLaps: 0,
+          queue: QUESTIONS.map((q) => q.id),
+          index: 0,
+          lapAnswers: {}, // { [id]: { choice, correct } }
+          reviewIds: []
+        };
       }
 
-      document.getElementById("quizLapBadge").textContent = `${state.lap}周目`;
-
-      const pool = getFilteredQuestions();
-      updateStats(pool);
-
-      document.querySelectorAll(".cat-tab").forEach((btn) => {
-        const active = btn.dataset.cat === state.cat;
-        btn.className = active
-          ? "cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white"
-          : "cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700";
-      });
-
-      const quizCard = document.getElementById("quizCard");
-      const emptyState = document.getElementById("emptyState");
-
-      if (pool.length === 0) {
-        quizCard.classList.add("hidden");
-        emptyState.classList.remove("hidden");
-        return;
-      }
-
-      quizCard.classList.remove("hidden");
-      emptyState.classList.add("hidden");
-
-      if (state.index >= pool.length) state.index = 0;
-      if (state.index < 0) state.index = pool.length - 1;
-
-      const q = pool[state.index];
-      document.getElementById("badgeCat").textContent = q.label;
-      document.getElementById("badgeNum").textContent = `第${state.index + 1}問 / ${pool.length}問（通算 #${q.id}）`;
-      document.getElementById("jumpInput").max = pool.length;
-      document.getElementById("jumpInput").value = state.index + 1;
-
-      document.getElementById("questionText").textContent = q.q;
-      document.getElementById("rawSource").textContent = `選択肢（中点区切り）: ${q.options[0]} ・ ${q.options[1]}`;
-
-      document.getElementById("choiceLeftText").textContent = q.options[0];
-      document.getElementById("choiceRightText").textContent = q.options[1];
-
-      const leftBtn = document.getElementById("choiceLeft");
-      const rightBtn = document.getElementById("choiceRight");
-      const baseBtnClass = "choice-btn group text-left p-5 rounded-2xl bg-slate-950/90 hover:bg-indigo-950/50 border-2 border-slate-700 hover:border-indigo-400 flex items-center gap-4";
-      leftBtn.className = baseBtnClass;
-      rightBtn.className = baseBtnClass;
-
-      const feedbackBox = document.getElementById("feedbackBox");
-      const rec = state.history[q.id];
-
-      if (rec) {
-        feedbackBox.classList.remove("hidden");
-        const isCorrect = rec.correct;
-        feedbackBox.className = isCorrect
-          ? "rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-950/30 space-y-2"
-          : "rounded-2xl p-4 sm:p-5 border border-rose-500/40 bg-rose-950/30 space-y-2";
-        document.getElementById("feedbackTitle").textContent = isCorrect ? "正解！" : "不正解（要復習）";
-        document.getElementById("feedbackTitle").className = isCorrect
-          ? "font-bold text-base sm:text-lg text-emerald-300"
-          : "font-bold text-base sm:text-lg text-rose-300";
-        document.getElementById("feedbackAnswer").textContent = `正解: ${q.answer === 0 ? "左" : "右"}「${q.options[q.answer]}」`;
-        document.getElementById("feedbackNote").textContent = q.note || "確認ペーパーの該当項目を復習しましょう。";
-
-        const chosenBtn = rec.chosen === 0 ? leftBtn : rightBtn;
-        const correctBtn = q.answer === 0 ? leftBtn : rightBtn;
-        correctBtn.className = "choice-btn text-left p-5 rounded-2xl bg-emerald-950/50 border-2 border-emerald-400 flex items-center gap-4";
-        if (!isCorrect) {
-          chosenBtn.className = "choice-btn text-left p-5 rounded-2xl bg-rose-950/50 border-2 border-rose-400 flex items-center gap-4";
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          const validIds = new Set(QUESTIONS.map((q) => q.id));
+          const queue = Array.isArray(parsed.queue)
+            ? parsed.queue.filter((id) => validIds.has(id))
+            : base.queue;
+          return {
+            view: ['home', 'quiz', 'result'].includes(parsed.view) ? parsed.view : 'home',
+            category: CATEGORIES[parsed.category] ? parsed.category : 'ALL',
+            shuffle: Boolean(parsed.shuffle),
+            reviewOnly: Boolean(parsed.reviewOnly),
+            lap: Number.isInteger(parsed.lap) && parsed.lap >= 1 ? parsed.lap : 1,
+            completedLaps: Number.isInteger(parsed.completedLaps) && parsed.completedLaps >= 0 ? parsed.completedLaps : 0,
+            queue: queue.length ? queue : base.queue,
+            index: Number.isInteger(parsed.index) && parsed.index >= 0 ? Math.min(parsed.index, Math.max(0, (queue.length || 1) - 1)) : 0,
+            lapAnswers: parsed.lapAnswers && typeof parsed.lapAnswers === 'object' ? parsed.lapAnswers : {},
+            reviewIds: Array.isArray(parsed.reviewIds) ? parsed.reviewIds.filter((id) => validIds.has(id)) : []
+          };
+        } catch (e) {
+          return defaultState();
         }
-      } else {
-        feedbackBox.classList.add("hidden");
       }
 
-      const nextBtn = document.getElementById("btnNext");
-      nextBtn.textContent = state.index === pool.length - 1 ? "リザルトを見る →" : "次の問題 →";
-    }
+      let state = loadState();
+      let toastTimer = null;
 
-    function answerQuestion(side) {
-      const pool = getFilteredQuestions();
-      if (pool.length === 0) return;
-      const q = pool[state.index];
-      state.history[q.id] = {
-        chosen: side,
-        correct: side === q.answer
-      };
-      saveState();
-      render();
-    }
-
-    function goNextOrResult() {
-      const pool = getFilteredQuestions();
-      if (pool.length === 0) return;
-      if (state.index >= pool.length - 1) {
-        state.screen = "RESULT";
-      } else {
-        state.index += 1;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ストレージ制限時は無視
+        }
       }
-      saveState();
-      render();
-    }
 
-    function goHome() {
-      state.screen = "HOME";
-      saveState();
-      render();
-    }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+      }
 
-    function restartCurrentLap() {
-      state.history = {};
-      state.index = 0;
-      state.screen = "QUIZ";
-      if (state.shuffle) applyOrder(true);
-      saveState();
-      render();
-    }
+      function getQuestion(id) {
+        return QUESTIONS.find((q) => q.id === id) || QUESTIONS[0];
+      }
 
-    document.getElementById("btnHome").addEventListener("click", goHome);
-    document.getElementById("btnHeaderHome").addEventListener("click", goHome);
-    document.getElementById("btnEmptyHome").addEventListener("click", goHome);
-    document.getElementById("btnResultHome").addEventListener("click", goHome);
-    document.getElementById("btnHomeRestartLap").addEventListener("click", restartCurrentLap);
-    document.getElementById("btnRetrySameLap").addEventListener("click", restartCurrentLap);
+      function buildQueue(category, reviewOnly, shuffle) {
+        let list = QUESTIONS.filter((q) => category === 'ALL' || q.cat === category);
+        if (reviewOnly) {
+          const set = new Set(state.reviewIds);
+          const filtered = list.filter((q) => set.has(q.id));
+          if (filtered.length > 0) {
+            list = filtered;
+          } else {
+            showToast('要復習問題がないため全範囲で出題します');
+            state.reviewOnly = false;
+          }
+        }
+        let ids = list.map((q) => q.id);
+        if (shuffle) {
+          for (let i = ids.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ids[i], ids[j]] = [ids[j], ids[i]];
+          }
+        }
+        return ids;
+      }
 
-    document.getElementById("btnStartQuiz").addEventListener("click", () => {
-      state.screen = "QUIZ";
-      saveState();
-      render();
-    });
+      function startSession(opts = {}) {
+        const category = opts.category ?? state.category;
+        const reviewOnly = opts.reviewOnly ?? false;
+        const forceRebuild = opts.forceRebuild ?? false;
 
-    document.getElementById("btnStartWrong").addEventListener("click", () => {
-      state.cat = "WRONG";
-      state.index = 0;
-      state.screen = "QUIZ";
-      saveState();
-      render();
-    });
-
-    document.getElementById("btnOpenResult").addEventListener("click", () => {
-      state.screen = "RESULT";
-      saveState();
-      render();
-    });
-
-    document.getElementById("btnNextLap").addEventListener("click", () => {
-      state.lap += 1;
-      state.history = {};
-      state.index = 0;
-      state.screen = "QUIZ";
-      if (state.shuffle) applyOrder(true);
-      saveState();
-      render();
-    });
-
-    document.getElementById("btnResultWrongOnly").addEventListener("click", () => {
-      state.cat = "WRONG";
-      state.index = 0;
-      state.screen = "QUIZ";
-      saveState();
-      render();
-    });
-
-    document.getElementById("choiceLeft").addEventListener("click", () => answerQuestion(0));
-    document.getElementById("choiceRight").addEventListener("click", () => answerQuestion(1));
-
-    document.getElementById("btnPrev").addEventListener("click", () => {
-      state.index -= 1;
-      render();
-    });
-
-    document.getElementById("btnNext").addEventListener("click", goNextOrResult);
-
-    document.getElementById("btnJump").addEventListener("click", () => {
-      const pool = getFilteredQuestions();
-      const val = parseInt(document.getElementById("jumpInput").value, 10);
-      if (!Number.isNaN(val) && val >= 1 && val <= pool.length) {
-        state.index = val - 1;
+        state.category = category;
+        state.reviewOnly = reviewOnly;
+        if (forceRebuild || !state.queue.length) {
+          state.queue = buildQueue(category, reviewOnly, state.shuffle);
+          state.index = 0;
+        }
+        state.view = 'quiz';
+        saveState();
         render();
       }
-    });
 
-    document.querySelectorAll(".cat-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.cat = btn.dataset.cat;
+      function startNextLapContinuous() {
+        state.lap += 1;
+        state.lapAnswers = {};
+        state.reviewOnly = false;
+        state.queue = buildQueue(state.category, false, state.shuffle);
         state.index = 0;
+        state.view = 'quiz';
+        saveState();
+        showToast(`第${state.lap}周目をスタートしました`);
+        render();
+      }
+
+      function restartCurrentLap() {
+        state.lapAnswers = {};
+        state.reviewOnly = false;
+        state.queue = buildQueue(state.category, false, state.shuffle);
+        state.index = 0;
+        state.view = 'quiz';
+        saveState();
+        showToast(`第${state.lap}周目を最初から開始します`);
+        render();
+      }
+
+      function finishLapToResult() {
+        state.completedLaps += 1;
+        state.view = 'result';
+        saveState();
+        render();
+      }
+
+      function answerQuestion(choiceIdx) {
+        const qId = state.queue[state.index];
+        const q = getQuestion(qId);
+        const already = Boolean(state.lapAnswers[qId]);
+        const isCorrect = choiceIdx === q.answer;
+
+        state.lapAnswers[qId] = { choice: choiceIdx, correct: isCorrect };
+
+        const revSet = new Set(state.reviewIds);
+        if (!isCorrect) {
+          revSet.add(qId);
+        } else {
+          revSet.delete(qId);
+        }
+        state.reviewIds = Array.from(revSet);
+
+        saveState();
+        renderQuiz();
+
+        if (!already) {
+          showToast(isCorrect ? '正解！' : `不正解（正解: ${q.choices[q.answer]}）`);
+        }
+      }
+
+      function renderHome() {
+        document.getElementById('homeLapBadge').textContent = `第${state.lap}周目`;
+
+        const total = QUESTIONS.length;
+        const ansEntries = Object.values(state.lapAnswers);
+        const ansCount = ansEntries.length;
+        const okCount = ansEntries.filter((x) => x.correct).length;
+        const rate = ansCount ? Math.round((okCount / ansCount) * 100) : 0;
+
+        document.getElementById('statAnswered').textContent = `${ansCount} / ${total}`;
+        document.getElementById('statAccuracy').textContent = `${rate}%`;
+        document.getElementById('statReview').textContent = `${state.reviewIds.length}問`;
+        document.getElementById('statLaps').textContent = `${state.completedLaps}周`;
+
+        const chips = document.getElementById('categoryChips');
+        chips.innerHTML = '';
+        Object.entries(CATEGORIES).forEach(([key, info]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip ${state.category === key ? 'active' : ''}`;
+          btn.textContent = info.label;
+          btn.addEventListener('click', () => {
+            state.category = key;
+            state.queue = buildQueue(key, false, state.shuffle);
+            state.index = 0;
+            saveState();
+            renderHome();
+          });
+          chips.appendChild(btn);
+        });
+
+        const catGrid = document.getElementById('categoryProgressGrid');
+        catGrid.innerHTML = '';
+        ['A', 'B', 'C', 'D'].forEach((catKey) => {
+          const list = QUESTIONS.filter((q) => q.cat === catKey);
+          const done = list.filter((q) => state.lapAnswers[q.id]).length;
+          const ok = list.filter((q) => state.lapAnswers[q.id]?.correct).length;
+          const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+
+          const card = document.createElement('div');
+          card.className = 'cat-card';
+          card.innerHTML = `
+            <div class="cat-head">
+              <span>${CATEGORIES[catKey].short}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="cat-meta">
+              <span>回答 ${done} / ${list.length}</span>
+              <span>正解 ${ok}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${pct}%;"></div>
+            </div>
+          `;
+          catGrid.appendChild(card);
+        });
+      }
+
+      function renderQuiz() {
+        if (!state.queue.length) {
+          state.queue = QUESTIONS.map((q) => q.id);
+          state.index = 0;
+        }
+        state.index = Math.max(0, Math.min(state.index, state.queue.length - 1));
+
+        const q = getQuestion(state.queue[state.index]);
+        const ans = state.lapAnswers[q.id];
+        const total = state.queue.length;
+
+        document.getElementById('qCatTag').textContent = CATEGORIES[q.cat].short;
+        document.getElementById('qNumTag').textContent = `第${q.num}問`;
+        document.getElementById('qLapTag').textContent = `第${state.lap}周目`;
+        document.getElementById('qReviewTag').classList.toggle('hidden', !state.reviewIds.includes(q.id));
+        document.getElementById('qProgressText').textContent = `${state.index + 1} / ${total}`;
+        document.getElementById('qProgressBar').style.width = `${Math.round(((state.index + 1) / total) * 100)}%`;
+        document.getElementById('qText').textContent = q.text;
+
+        const choicesBox = document.getElementById('choicesBox');
+        choicesBox.innerHTML = '';
+        q.choices.forEach((label, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          if (ans) {
+            if (idx === q.answer) btn.classList.add('correct');
+            else if (idx === ans.choice && !ans.correct) btn.classList.add('wrong');
+          }
+          btn.innerHTML = `
+            <div class="choice-key">選択肢 ${idx + 1}（キー: ${idx + 1} / ${idx === 0 ? '←' : '→'}）</div>
+            <div class="choice-label">${label}</div>
+          `;
+          btn.addEventListener('click', () => answerQuestion(idx));
+          choicesBox.appendChild(btn);
+        });
+
+        const fb = document.getElementById('feedbackBox');
+        if (ans) {
+          fb.classList.remove('hidden', 'ok', 'ng');
+          fb.classList.add(ans.correct ? 'ok' : 'ng');
+          document.getElementById('feedbackTitle').textContent = ans.correct ? '正解です！' : '不正解です';
+          document.getElementById('feedbackSub').textContent = `正答: ${q.choices[q.answer]}（あなたの選択: ${q.choices[ans.choice]}）`;
+        } else {
+          fb.classList.add('hidden');
+        }
+
+        document.getElementById('btnPrev').disabled = state.index === 0;
+        const btnNext = document.getElementById('btnNext');
+        btnNext.textContent = state.index === total - 1 ? 'リザルトへ' : '次へ';
+        document.getElementById('jumpInput').max = String(total);
+      }
+
+      function renderResult() {
+        const entries = Object.entries(state.lapAnswers);
+        const ansCount = entries.length;
+        const okCount = entries.filter(([, v]) => v.correct).length;
+        const rate = ansCount ? Math.round((okCount / ansCount) * 100) : 0;
+
+        document.getElementById('resultTitle').textContent = `第${state.lap}周目 リザルト`;
+        document.getElementById('resultSubtitle').textContent = `範囲: ${CATEGORIES[state.category].label} ／ 完了周回: ${state.completedLaps}周`;
+        document.getElementById('resAnswered').textContent = `${ansCount}`;
+        document.getElementById('resCorrect').textContent = `${okCount}`;
+        document.getElementById('resRate').textContent = `${rate}%`;
+        document.getElementById('resReview').textContent = `${state.reviewIds.length}`;
+
+        const listEl = document.getElementById('reviewList');
+        listEl.innerHTML = '';
+
+        const wrongIds = entries.filter(([, v]) => !v.correct).map(([id]) => Number(id));
+        const targetIds = wrongIds.length ? wrongIds : state.reviewIds;
+
+        if (!targetIds.length) {
+          listEl.innerHTML = '<div class="review-item"><div class="review-q">間違えた問題はありません。素晴らしいです！</div></div>';
+          return;
+        }
+
+        targetIds.forEach((id) => {
+          const q = getQuestion(id);
+          const item = document.createElement('div');
+          item.className = 'review-item';
+          item.innerHTML = `
+            <div class="tag-row">
+              <span class="tag tag-accent">${CATEGORIES[q.cat].short}</span>
+              <span class="tag">第${q.num}問</span>
+            </div>
+            <div class="review-q">${q.text}</div>
+            <div class="review-a">正答: ${q.choices[q.answer]}</div>
+          `;
+          listEl.appendChild(item);
+        });
+      }
+
+      function render() {
+        document.getElementById('btnShuffle').textContent = `シャッフル: ${state.shuffle ? 'ON' : 'OFF'}`;
+        document.getElementById('homeView').classList.toggle('hidden', state.view !== 'home');
+        document.getElementById('quizView').classList.toggle('hidden', state.view !== 'quiz');
+        document.getElementById('resultView').classList.toggle('hidden', state.view !== 'result');
+
+        if (state.view === 'home') renderHome();
+        if (state.view === 'quiz') renderQuiz();
+        if (state.view === 'result') renderResult();
+      }
+
+      // イベント登録
+      document.getElementById('btnHome').addEventListener('click', () => {
+        state.view = 'home';
         saveState();
         render();
       });
-    });
 
-    document.getElementById("btnBackAll").addEventListener("click", () => {
-      state.cat = "ALL";
-      state.index = 0;
-      saveState();
+      document.getElementById('btnBackHome').addEventListener('click', () => {
+        state.view = 'home';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnNextLap').addEventListener('click', startNextLapContinuous);
+      document.getElementById('btnRestartLap').addEventListener('click', restartCurrentLap);
+      document.getElementById('btnOpenResult').addEventListener('click', () => {
+        state.view = 'result';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnStartContinue').addEventListener('click', () => {
+        startSession({ reviewOnly: false, forceRebuild: false });
+      });
+
+      document.getElementById('btnStartReview').addEventListener('click', () => {
+        startSession({ reviewOnly: true, forceRebuild: true });
+      });
+
+      document.getElementById('btnShuffle').addEventListener('click', () => {
+        state.shuffle = !state.shuffle;
+        state.queue = buildQueue(state.category, state.reviewOnly, state.shuffle);
+        state.index = 0;
+        saveState();
+        showToast(`シャッフルを${state.shuffle ? 'ON' : 'OFF'}にしました`);
+        render();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state = defaultState();
+        saveState();
+        showToast('学習履歴をリセットしました');
+        render();
+      });
+
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        if (state.index > 0) {
+          state.index -= 1;
+          saveState();
+          renderQuiz();
+        }
+      });
+
+      document.getElementById('btnNext').addEventListener('click', () => {
+        if (state.index < state.queue.length - 1) {
+          state.index += 1;
+          saveState();
+          renderQuiz();
+        } else {
+          finishLapToResult();
+        }
+      });
+
+      document.getElementById('btnJump').addEventListener('click', () => {
+        const val = Number(document.getElementById('jumpInput').value);
+        if (!Number.isFinite(val) || val < 1 || val > state.queue.length) {
+          showToast(`1〜${state.queue.length} の番号を入力してください`);
+          return;
+        }
+        state.index = Math.floor(val) - 1;
+        saveState();
+        renderQuiz();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.view !== 'quiz') return;
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        if (e.key === '1' || e.key === 'ArrowLeft') answerQuestion(0);
+        else if (e.key === '2' || e.key === 'ArrowRight') answerQuestion(1);
+        else if (e.key === 'Enter') document.getElementById('btnNext').click();
+      });
+
       render();
-    });
-
-    document.getElementById("btnShuffle").addEventListener("click", () => {
-      state.shuffle = !state.shuffle;
-      applyOrder(state.shuffle);
-      state.index = 0;
-      saveState();
-      render();
-    });
-
-    document.getElementById("btnReset").addEventListener("click", () => {
-      state.history = {};
-      state.lap = 1;
-      state.index = 0;
-      saveState();
-      render();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (state.screen !== "QUIZ") return;
-      if (document.activeElement?.id === "jumpInput") return;
-      if (e.key === "1" || e.key === "ArrowLeft") {
-        answerQuestion(0);
-      } else if (e.key === "2" || e.key === "ArrowRight") {
-        answerQuestion(1);
-      } else if (e.key === "Enter") {
-        goNextOrResult();
-      }
-    });
-
-    document.getElementById("subtitleCount").textContent = `全${QUESTIONS.length}問（確認ペーパー①〜④）`;
-    render();
+    })();
   </script>
 </body>
 </html>
